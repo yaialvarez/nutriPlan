@@ -1,0 +1,387 @@
+{
+  "_nota": "Generado por scripts/planificar_semana.py a partir de las recetas del menú y data/planificador/ingredientes.json. Se puede retocar a mano y volver a ejecutar scripts/generar_lista_compra.py.",
+  "supermercado": "Mercadona",
+  "articulos": [
+    {
+      "nombre_receta": "Plátanos de Canarias (tentempiés de Doña.Y)",
+      "cantidad": 6,
+      "unidad": "piezas (~1 kg)",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "3819",
+      "termino_fallback": "platano canarias"
+    },
+    {
+      "nombre_receta": "Manzanas Golden (merienda de fruta)",
+      "cantidad": 7,
+      "unidad": "piezas (~1,2 kg)",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "3028",
+      "termino_fallback": "manzana golden"
+    },
+    {
+      "nombre_receta": "Merluza en lomos ultracongelada (cena del viernes)",
+      "cantidad": 1,
+      "unidad": "caja (~400 g)",
+      "seccion": "Congelados",
+      "id_preferente": "62113",
+      "termino_fallback": "merluza",
+      "filtro_excluir": [
+        "empanada",
+        "rebozada",
+        "croquetas",
+        "palitos",
+        "fingers"
+      ]
+    },
+    {
+      "nombre_receta": "Dorada de ración limpia (cena del sábado)",
+      "cantidad": 2,
+      "unidad": "pieza",
+      "seccion": "Marisco y pescado",
+      "id_preferente": "81234.1",
+      "termino_fallback": "dorada",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Atún claro en aceite de oliva (cena del domingo)",
+      "cantidad": 1,
+      "unidad": "pack 6 latas",
+      "seccion": "Conservas, caldos y cremas",
+      "id_preferente": "18002",
+      "termino_fallback": "atun claro aceite oliva",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Jamón serrano en lonchas (cena del jueves)",
+      "cantidad": 1,
+      "unidad": "paquete (~90 g)",
+      "seccion": "Charcutería y quesos",
+      "id_preferente": "15628",
+      "termino_fallback": "jamon serrano lonchas",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Jamoncitos de pollo (comida del viernes)",
+      "cantidad": 1,
+      "unidad": "bandeja (~900 g)",
+      "seccion": "Carne",
+      "id_preferente": "2778",
+      "termino_fallback": "jamoncitos pollo",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Contramuslos de pollo deshuesados (comida del martes)",
+      "cantidad": 1,
+      "unidad": "bandeja (~550 g)",
+      "seccion": "Carne",
+      "id_preferente": "2789",
+      "termino_fallback": "contramuslos pollo deshuesados",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Filetes de pechuga de pollo (cena del lunes y comida del jueves)",
+      "cantidad": 2,
+      "unidad": "bandeja (~560 g)",
+      "seccion": "Carne",
+      "id_preferente": "2787",
+      "termino_fallback": "filetes pechuga pollo",
+      "filtro_excluir": [
+        "empanad",
+        "marinad"
+      ]
+    },
+    {
+      "nombre_receta": "Carne picada de vacuno (comida del miércoles)",
+      "cantidad": 1,
+      "unidad": "bandeja 500 g",
+      "seccion": "Carne",
+      "id_preferente": "2868",
+      "termino_fallback": "carne picada vacuno",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Filetes de vacuno añojo (cena del martes)",
+      "cantidad": 1,
+      "unidad": "bandeja (~420 g)",
+      "seccion": "Carne",
+      "id_preferente": "8936",
+      "termino_fallback": "filetes vacuno anojo",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Taquitos de cerdo (comida del sábado)",
+      "cantidad": 1,
+      "unidad": "bandeja (~400 g)",
+      "seccion": "Carne",
+      "id_preferente": "14943",
+      "termino_fallback": "taquitos cerdo",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Huevos camperos (cena del miércoles y cena del jueves)",
+      "cantidad": 1,
+      "unidad": "docena",
+      "seccion": "Huevos, leche y mantequilla",
+      "id_preferente": "15768",
+      "termino_fallback": "huevos camperas",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Preparado de coco para cocinar (comida del lunes y comida del jueves)",
+      "cantidad": 2,
+      "unidad": "bote 400 ml",
+      "seccion": "Huevos, leche y mantequilla",
+      "id_preferente": "17174",
+      "termino_fallback": "preparado coco",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Garbanzos cocidos (comida del lunes)",
+      "cantidad": 2,
+      "unidad": "tarro 400 g",
+      "seccion": "Arroz, legumbres y pasta",
+      "id_preferente": "26029",
+      "termino_fallback": "garbanzo cocido",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Alubias blancas cocidas (comida del martes)",
+      "cantidad": 2,
+      "unidad": "tarro 400 g",
+      "seccion": "Arroz, legumbres y pasta",
+      "id_preferente": "26019",
+      "termino_fallback": "alubia cocida blanca",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Arroz basmati (comida del lunes y comida del jueves)",
+      "cantidad": 1,
+      "unidad": "paquete 1 kg",
+      "seccion": "Arroz, legumbres y pasta",
+      "id_preferente": "5002",
+      "termino_fallback": "arroz basmati",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Arroz redondo (comida del sábado y cena del domingo)",
+      "cantidad": 1,
+      "unidad": "paquete 1 kg",
+      "seccion": "Arroz, legumbres y pasta",
+      "id_preferente": "5044",
+      "termino_fallback": "arroz redondo",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Placas de lasaña precocidas (comida del miércoles)",
+      "cantidad": 1,
+      "unidad": "caja",
+      "seccion": "Arroz, legumbres y pasta",
+      "id_preferente": "6856",
+      "termino_fallback": "placas lasana",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Tortillas de trigo (cena del lunes)",
+      "cantidad": 1,
+      "unidad": "paquete 8",
+      "seccion": "Panadería y pastelería",
+      "id_preferente": "80859",
+      "termino_fallback": "tortillas trigo",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Hogaza de pan natural (cena del miércoles, cena del jueves y cena del viernes)",
+      "cantidad": 1,
+      "unidad": "hogaza (~12 rebanadas)",
+      "seccion": "Panadería y pastelería",
+      "id_preferente": "17809",
+      "termino_fallback": "hogaza natural",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Tomate triturado (comida del lunes, cena del lunes, comida del martes y comida del miércoles)",
+      "cantidad": 2,
+      "unidad": "bote 800 g",
+      "seccion": "Conservas, caldos y cremas",
+      "id_preferente": "16043",
+      "termino_fallback": "tomate triturado",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Mayonesa (cena del domingo)",
+      "cantidad": 1,
+      "unidad": "tarro",
+      "seccion": "Aceite, especias y salsas",
+      "id_preferente": "13406",
+      "termino_fallback": "mayonesa",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Espinacas cortadas y lavadas (comida del lunes)",
+      "cantidad": 1,
+      "unidad": "bolsa 300 g",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69730",
+      "termino_fallback": "espinacas",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Pimiento rojo (comida del sábado, cena del sábado, cena del lunes, comida del martes y cena del viernes)",
+      "cantidad": 5,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69310",
+      "termino_fallback": "pimiento rojo",
+      "filtro_excluir": [
+        "asado",
+        "tiras",
+        "congelado"
+      ]
+    },
+    {
+      "nombre_receta": "Pimiento verde (comida del sábado y cena del lunes)",
+      "cantidad": 2,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69320",
+      "termino_fallback": "pimiento verde",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Calabacín (cena del miércoles, comida del jueves y cena del viernes)",
+      "cantidad": 3,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69338",
+      "termino_fallback": "calabacin",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Tomate de ensalada (cena del miércoles)",
+      "cantidad": 1,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69937",
+      "termino_fallback": "tomate ensalada",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Champiñones laminados (cena del jueves y cena del viernes)",
+      "cantidad": 2,
+      "unidad": "bandeja (~320 g)",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69519",
+      "termino_fallback": "champinones laminados",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Zanahorias (comida del martes, comida del miércoles y comida del jueves)",
+      "cantidad": 1,
+      "unidad": "malla 1 kg",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69586",
+      "termino_fallback": "zanahorias",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Patatas (cena del sábado y comida del viernes)",
+      "cantidad": 1,
+      "unidad": "malla 3 kg",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69166",
+      "termino_fallback": "patatas",
+      "filtro_excluir": [
+        "fritas",
+        "chips",
+        "snack"
+      ]
+    },
+    {
+      "nombre_receta": "Cebollas dulces para pochar (comida del sábado, cena del sábado, comida del lunes, comida del martes, comida del miércoles, comida del jueves y comida del viernes)",
+      "cantidad": 2,
+      "unidad": "malla 1 kg",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69155",
+      "termino_fallback": "cebollas dulces",
+      "filtro_excluir": [
+        "frita",
+        "polvo"
+      ]
+    },
+    {
+      "nombre_receta": "Aguacate (cena del lunes)",
+      "cantidad": 1,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "3830",
+      "termino_fallback": "aguacate",
+      "filtro_excluir": [
+        "congelado"
+      ]
+    },
+    {
+      "nombre_receta": "Limones (cena del sábado y cena del viernes)",
+      "cantidad": 1,
+      "unidad": "malla 1 kg",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "3236",
+      "termino_fallback": "limones",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Perejil fresco (cena del sábado, cena del jueves y cena del viernes)",
+      "cantidad": 3,
+      "unidad": "paquete",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69701",
+      "termino_fallback": "perejil",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Jengibre fresco (comida del lunes)",
+      "cantidad": 1,
+      "unidad": "pieza",
+      "seccion": "Fruta y verdura",
+      "id_preferente": "69289",
+      "termino_fallback": "jengibre",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Queso rallado para fundir (cena del lunes y comida del miércoles)",
+      "cantidad": 1,
+      "unidad": "paquete 200 g",
+      "seccion": "Charcutería y quesos",
+      "id_preferente": "23621",
+      "termino_fallback": "queso rallado fundir",
+      "filtro_excluir": []
+    },
+    {
+      "nombre_receta": "Queso tierno en lonchas (cena del miércoles)",
+      "cantidad": 1,
+      "unidad": "paquete (~300 g)",
+      "seccion": "Charcutería y quesos",
+      "id_preferente": "50543",
+      "termino_fallback": "queso lonchas tierno",
+      "filtro_excluir": []
+    }
+  ],
+  "despensa_excluida": [
+    "Ajos",
+    "Vino para guisar (o caldo)",
+    "Pimentón dulce de la Vera",
+    "Hierbas secas: orégano, laurel, tomillo y romero",
+    "Aceite de oliva virgen extra (AOVE)",
+    "Sal yodada",
+    "Semillas de sésamo tostado",
+    "Salsa de soja baja en sal",
+    "Curry dulce en polvo (comprobar que no pica)",
+    "Especias: nuez moscada, canela, cúrcuma y cilantro molido",
+    "Comino molido",
+    "Pimienta negra molida",
+    "Leche (stock de desayunos)",
+    "Harina de trigo",
+    "Copos de avena y leche (desayuno de Lord.I)",
+    "Café e infusiones",
+    "Polvo de proteína (Doña.Y stock habitual)"
+  ]
+}
