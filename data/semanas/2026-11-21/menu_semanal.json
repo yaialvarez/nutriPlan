@@ -1,0 +1,302 @@
+{
+  "semana": "Semana del 21 al 27 de noviembre (generada automáticamente)",
+  "fecha_inicio": "2026-11-21",
+  "ciclo_semanal": "Sábado 21/11 a Viernes 27/11",
+  "objetivo_semana": "Menú elegido automáticamente entre las recetas del recetario sin repetir ninguna de la semana pasada. Pescado 3 veces (Poke bowl de salmón fresco, Ensalada fría de pasta y Lomos de merluza dorados), legumbre 2 veces, carne roja 3 veces y 7 verduras distintas. Comidas de lunes a viernes en tupper del batch cooking del domingo y cenas de 20 minutos como mucho; la comida del domingo queda libre para comer en familia. Lord.I queda en ~86 g de proteína de media (máximo 90 g en un día, tope 104 g) y Doña.Y en ~2458 kcal de media con su batido y tentempiés (objetivo 2100 kcal).",
+  "batch_cooking_domingo": {
+    "duracion_estimada_minutos": 90,
+    "resumen": "Sesión del domingo por la tarde (~1 h 30 min) con los cinco tuppers de la semana: ensalada fría de pasta (lunes), guiso de lentejas pardinas (martes), pollo teriyaki casero (miércoles), albóndigas caseras de vacuno (jueves) y alubia verde tierna (viernes).",
+    "equipamiento": [
+      "Arrocera u olla grande para el arroz o la pasta",
+      "2 cazuelas amplias para los guisos",
+      "2 sartenes",
+      "Bandeja de horno",
+      "10 recipientes herméticos de cristal (4 aptos para congelador)"
+    ],
+    "cronograma_pasos": [
+      {
+        "orden": 1,
+        "tiempo": "00:00 - 00:10",
+        "accion": "Sacar todo, lavar y picar la verdura de las cinco recetas. Si hay pescado congelado para los tuppers, descongelarlo en la nevera desde la mañana."
+      },
+      {
+        "orden": 2,
+        "tiempo": "00:10 - 00:55",
+        "accion": "Guiso de lentejas pardinas con verduras y magro (tupper del martes, a la nevera): Sofreír el puerro, zanahoria y cebolla picada fina hasta que estén totalmente transparentes y tiernos. Añadir el magro de cerdo y dorar 3 minutos con una cucharadita de pimentón dulce. Incorporar las lentejas pardinas lavadas y las patatas chascadas en trozos medianos. Cubrir con agua o caldo suave casero, salar con sal yodada y cocinar a fuego medio 35-40 minutos. Conservar en tupper hermético de cristal para los primeros días de la semana."
+      },
+      {
+        "orden": 3,
+        "tiempo": "00:32 - 01:12",
+        "accion": "Albóndigas caseras de vacuno y cerdo en salsa de tomate con patatas (tupper del jueves, al congelador): Mezclar la carne picada con ajo y perejil picados, el huevo, el pan rallado y sal yodada. Formar bolitas. Dorar las albóndigas en sartén con un chorrito de AOVE (o al horno a 200 °C 12 min) y reservar. En la misma cazuela, pochar la cebolla y 2 ajos picados 8 minutos a fuego suave. Añadir el tomate triturado, una pizca de sal, orégano y una cucharadita de azúcar si está ácido; cocer 10 minutos. Incorporar las albóndigas y las patatas en dados pequeños con un poco de agua y cocer tapado a fuego suave 15-20 minutos hasta que la patata esté tierna. Repartir en tuppers de cristal para el microondas del trabajo."
+      },
+      {
+        "orden": 4,
+        "tiempo": "00:52 - 01:27",
+        "accion": "Pollo teriyaki casero con arroz y brócoli al vapor (tupper del miércoles, a la nevera): Poner el arroz en la arrocera con su agua y una pizca de sal yodada. Cocer el brócoli en ramilletes al vapor o en agua hirviendo 5 minutos; debe quedar tierno pero verde. Escurrir. Mezclar la soja, el azúcar, el jengibre y el ajo rallados y 4 cucharadas de agua para la salsa teriyaki. Cortar el pollo en tiras gruesas y dorarlo en la sartén con AOVE a fuego fuerte 5 minutos. Verter la salsa, cocer 4 minutos y espesar con 1 cucharadita de maicena disuelta en agua hasta que el pollo quede glaseado y brillante. Montar los tuppers con arroz, brócoli y pollo; espolvorear sésamo."
+      },
+      {
+        "orden": 5,
+        "tiempo": "01:09 - 01:34",
+        "accion": "Ensalada fría de pasta con atún, tomate cherry, maíz, huevo cocido y mozzarella (tupper del lunes, a la nevera): Cocer la pasta en abundante agua con sal yodada 1 minuto menos de lo que indique el paquete; escurrir, refrescar con agua fría y mezclar con un chorrito de AOVE. Cocer los huevos 10 minutos, enfriar, pelar y cortar en cuartos. Cortar los tomates cherry por la mitad, el pepino en medias lunas y la mozzarella en dados; escurrir el maíz y el atún. Mezclar en un bol grande la pasta fría con el atún desmigado, el maíz, el tomate, el pepino y la mozzarella. Aliñar con AOVE, vinagre, orégano y sal yodada; añadir el huevo encima de cada tupper para que no se rompa. Guardar en tuppers en la nevera (aguanta 3 días); remover antes de comer."
+      },
+      {
+        "orden": 6,
+        "tiempo": "01:21 - 01:46",
+        "accion": "Alubia verde tierna con patata, zanahoria y huevos cocidos al AOVE (tupper del viernes, al congelador): Lavar y despuntar las alubias verdes; cortar en trozos medianos. Pelar las patatas y zanahorias, cortándolas en trozos regulares. Poner todo en una olla con abundante agua hirviendo con sal yodada y los cuartos de cebolla. Cocer 18-20 minutos hasta que la patata y alubia estén muy tiernas pero firmes; escurrir. Servir aliñado con AOVE en crudo, unas gotas de vinagre suave y huevos duros picados por encima."
+      },
+      {
+        "orden": 7,
+        "tiempo": "01:46 - 01:56",
+        "accion": "Envasado: tuppers de lunes a miércoles a la nevera a 4 °C; jueves y viernes al congelador (pasarlos a la nevera la noche anterior)."
+      }
+    ],
+    "conservacion": "Lunes a miércoles en nevera (máximo 3 días); jueves y viernes congelados el domingo para no pasar de 4 días de nevera, sobre todo el pescado."
+  },
+  "dias": [
+    {
+      "dia": "Sábado (21/11)",
+      "comida": {
+        "receta_id": "costillar_cerdo_asado_patatas",
+        "nombre": "Costillar de cerdo asado lento al horno con patatas asadas y ensalada de tomate",
+        "origen": "Cocina fresca de fin de semana (90 min)",
+        "tiempo_preparacion": "90 min",
+        "adaptacion_lord_i": {
+          "porcion": "Unos 400g de costillar asado (4-5 costillas) con 1 patata asada y tomate aliñado.",
+          "detalles": "Costillas 1/2 plato, patata 1/4, tomate 1/4.",
+          "volumen_macros": "Proteína de comida real (~38 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Unos 500g de costillar con 2 patatas asadas regadas con el jugo del asado y tomate con AOVE.",
+          "detalles": "Patata en doble ración y más jugo del asado.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "falafel_horno_hummus_pita",
+        "nombre": "Falafel al horno con hummus casero, pita, tomate y pepino",
+        "origen": "Cena de sábado (30 min)",
+        "tiempo_preparacion": "30 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 pita con 5 falafel, 3 cucharadas de hummus, tomate y pepino en dados.",
+          "detalles": "Falafel y hummus 2/3 del plato, verdura fresca 1/3; AOVE en el hummus.",
+          "volumen_macros": "Proteína de comida real (~28 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "2 pitas con 6 falafel, hummus generoso con un chorro extra de AOVE y pepino y tomate.",
+          "detalles": "Una pita más y más hummus con AOVE para sumar hidratos y grasa buena.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Domingo (22/11)",
+      "comida": {
+        "receta_id": null,
+        "nombre": "🎉 Comida en familia (toma flexible)",
+        "origen": "Plan familiar fuera de casa; no se compra para esta toma",
+        "tiempo_preparacion": "0 min",
+        "adaptacion_lord_i": {
+          "porcion": "Comida a elección",
+          "detalles": "Sin quesos fuertes y sin cebolla cruda.",
+          "volumen_macros": "Toma libre."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Comida a elección",
+          "detalles": "Disfrutar de la comida familiar.",
+          "suplementacion": "Batido pautado."
+        }
+      },
+      "cena": {
+        "receta_id": "poke_bowl_salmon_fresco",
+        "nombre": "Poke bowl de salmón fresco, aguacate, zanahoria y mayonesa de soja",
+        "origen": "Cena ligera tras el batch cooking (20 min)",
+        "tiempo_preparacion": "20 min",
+        "adaptacion_lord_i": {
+          "porcion": "140 g de salmón en dados, 1 taza de arroz, mucho aguacate, zanahoria y tomate. Cero cebolla fresca ni cebolleta.",
+          "detalles": "~35 g de proteína (ración moderada) con buen aporte de Omega-3 y grasas cardiosaludables.",
+          "volumen_macros": "Proteína de comida real (~35 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Porción extra de arroz de sushi aliñado, dados de salmón, aguacate y generosa mayonesa de soja.",
+          "detalles": "Excelente densidad calórica con micronutrientes idóneos para el tiroides (Yodo y Selenio del salmón).",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Lunes (23/11)",
+      "comida": {
+        "receta_id": "ensalada_pasta_atun_tupper",
+        "nombre": "Ensalada fría de pasta con atún, tomate cherry, maíz, huevo cocido y mozzarella",
+        "origen": "Tupper Batch Cooking (recalentar 3 min microondas)",
+        "tiempo_preparacion": "3 min",
+        "adaptacion_lord_i": {
+          "porcion": "Bol de ensalada de pasta con 1 lata de atún, 1 huevo cocido, un cuarto de bola de mozzarella y verduras abundantes.",
+          "detalles": "~35 g de proteína (ración moderada). Pasta 1/3, atún, huevo y mozzarella 1/4, tomate, pepino y maíz el resto.",
+          "volumen_macros": "Proteína de comida real (~35 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Bol grande con ración extra de pasta, medio aguacate en dados y un buen chorro de AOVE.",
+          "detalles": "Pasta y grasas buenas en ración grande.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "hamburguesas_pollo_caseras_pita",
+        "nombre": "Hamburguesas caseras de pollo con hierbas en pan de pita con yogur y lechuga",
+        "origen": "Cena rápida (20 min)",
+        "tiempo_preparacion": "20 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 pita rellena con 1 hamburguesa de pollo de ~120 g, mucha lechuga, tomate y 2 cucharadas de salsa de yogur.",
+          "detalles": "~37 g de proteína (ración moderada). Carne 1/3 del relleno, verdura 2/3; pan de pita normal.",
+          "volumen_macros": "Proteína de comida real (~37 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "2 pitas con las mismas 2 hamburguesas repartidas, más salsa de yogur y un chorrito extra de AOVE.",
+          "detalles": "Una pita más y más salsa para sumar hidratos y calorías.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Martes (24/11)",
+      "comida": {
+        "receta_id": "guiso_lentejas_verduras",
+        "nombre": "Guiso de lentejas pardinas con verduras y magro",
+        "origen": "Tupper Batch Cooking (recalentar 3 min microondas)",
+        "tiempo_preparacion": "3 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 ración estándar con abundante caldo y verduras. Cebolla completamente integrada y deshecha en la cocción.",
+          "detalles": "1 plato hondo (~30-35g de proteína vegetal y magro de comida real). Sin suplementos.",
+          "volumen_macros": "Proteína de comida real (~35 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Ración con patata extra para asegurar aporte de energía e hidratos densos.",
+          "detalles": "1 plato hondo generoso + 1 batido de proteína pautado a media tarde.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "merluza_rebozada_dorada_patatas",
+        "nombre": "Lomos de merluza dorados con patatas rústicas al horno y mayonesa",
+        "origen": "Cena rápida (20 min)",
+        "tiempo_preparacion": "20 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 filete grande de merluza (~160 g) dorado con patatas al horno (1 y media), ensalada de tomate y un toque de mayonesa.",
+          "detalles": "~34 g de proteína (ración moderada). Pescado blanco de fácil digestión y bajo en grasa.",
+          "volumen_macros": "Proteína de comida real (~34 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Merluza dorada crujiente con ración generosa de patatas asadas con pimentón dulce.",
+          "detalles": "Pescado favorito de Doña.Y preparado crujiente al momento.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Miércoles (25/11)",
+      "comida": {
+        "receta_id": "pollo_teriyaki_arroz_brocoli",
+        "nombre": "Pollo teriyaki casero con arroz y brócoli al vapor",
+        "origen": "Tupper Batch Cooking (recalentar 3 min microondas)",
+        "tiempo_preparacion": "3 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 ración moderada de pollo glaseado con brócoli abundante y 1 puño de arroz.",
+          "detalles": "~140 g de pollo (~37 g de proteína) + 1 cazo de arroz + mitad del brócoli.",
+          "volumen_macros": "Proteína de comida real (~37 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "1 ración de pollo glaseado con doble puño de arroz y sésamo extra.",
+          "detalles": "~250 g de pollo + 2 cazos de arroz + 1 cucharadita de aceite de sésamo o AOVE al servir.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "noquis_tomate_mozzarella",
+        "nombre": "Ñoquis de patata con salsa de tomate casera, albahaca y mozzarella fundida",
+        "origen": "Cena rápida (15 min)",
+        "tiempo_preparacion": "15 min",
+        "adaptacion_lord_i": {
+          "porcion": "Plato con 220g de ñoquis, la mitad de la salsa y 1 bola de mozzarella fundida por encima.",
+          "detalles": "Ñoquis 1/2, salsa de tomate 1/4, queso 1/4.",
+          "volumen_macros": "Proteína de comida real (~34 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Plato con el resto de ñoquis (280g), la misma mozzarella y un chorro extra de AOVE y parmesano.",
+          "detalles": "Más ñoquis y más AOVE para sumar hidratos y calorías.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Jueves (26/11)",
+      "comida": {
+        "receta_id": "albondigas_caseras_salsa_tomate_patatas",
+        "nombre": "Albóndigas caseras de vacuno y cerdo en salsa de tomate con patatas",
+        "origen": "Tupper Batch Cooking (recalentar 3 min microondas)",
+        "tiempo_preparacion": "3 min",
+        "adaptacion_lord_i": {
+          "porcion": "5-6 albóndigas (~180 g de carne en crudo) con dados de patata y abundante salsa de tomate.",
+          "detalles": "~35 g de proteína (ración moderada). Cebolla pochada y deshecha en la salsa; sin cebolla cruda.",
+          "volumen_macros": "Proteína de comida real (~35 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "El resto de albóndigas con ración generosa de patatas empapadas en salsa.",
+          "detalles": "Proteína de alto valor biológico y carbohidratos densos + batido proteico en la merienda.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "pasta_pesto_pollo_tomates_cherry",
+        "nombre": "Pasta corta con pesto casero suave, pollo dorado y tomates cherry asados",
+        "origen": "Cena rápida (15 min)",
+        "tiempo_preparacion": "15 min",
+        "adaptacion_lord_i": {
+          "porcion": "Plato con 100 g de pollo, 80 g de pasta en crudo, muchos cherry asados y 2 cucharadas de pesto.",
+          "detalles": "~36 g de proteína (ración moderada). Pollo y tomate 1/2 del plato, pasta 1/2.",
+          "volumen_macros": "Proteína de comida real (~36 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Plato con 160g de pollo, 100g de pasta en crudo, el resto del pesto y un puñado extra de piñones.",
+          "detalles": "Más pasta y más pesto para sumar hidratos y grasa buena.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    },
+    {
+      "dia": "Viernes (27/11)",
+      "comida": {
+        "receta_id": "alubias_verdes_patata_zanahoria_huevo",
+        "nombre": "Alubia verde tierna con patata, zanahoria y huevos cocidos al AOVE",
+        "origen": "Tupper Batch Cooking (recalentar 3 min microondas)",
+        "tiempo_preparacion": "3 min",
+        "adaptacion_lord_i": {
+          "porcion": "Alubia verde con patata y 2 huevos cocidos picados con un buen chorro de AOVE y vinagre.",
+          "detalles": "Excelente aporte de fibra suave, potasio y proteína limpia de huevo.",
+          "volumen_macros": "Proteína de comida real (~22 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "Ración generosa con patatas bien chafadas con el tenedor y AOVE.",
+          "detalles": "Plato tradicional favorito de Doña.Y; digestivo y reconstituyente.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      },
+      "cena": {
+        "receta_id": "wrap_pollo_cesar_suave",
+        "nombre": "Wrap de pollo asado, lechuga romana y salsa césar suave de yogur",
+        "origen": "Cena rápida (15 min)",
+        "tiempo_preparacion": "15 min",
+        "adaptacion_lord_i": {
+          "porcion": "1 wrap grande y bien cargado: 90 g de pollo en tiras, mucha lechuga, tomate y 2 cucharadas de salsa césar de yogur.",
+          "detalles": "~35 g de proteína (ración moderada). Pollo 1/3 del relleno, verdura 2/3; salsa ligera a base de yogur.",
+          "volumen_macros": "Proteína de comida real (~35 g)."
+        },
+        "adaptacion_dona_y": {
+          "porcion": "2 wraps con 150g de pollo repartidos, salsa generosa y un puñado extra de parmesano rallado.",
+          "detalles": "Doble tortilla para más hidratos y un poco más de queso y salsa para sumar calorías.",
+          "suplementacion": "Batido pautado a media tarde y tentempiés."
+        }
+      }
+    }
+  ]
+}
