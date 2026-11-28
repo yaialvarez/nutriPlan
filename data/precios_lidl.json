@@ -34,6 +34,7 @@
     { "clave": "judia_verde", "claves": ["judia verde", "judias verdes"], "nombre_lidl": "Judía verde plana", "formato": "bolsa 500 g", "precio_unitario": 2.99 },
     { "clave": "champinon", "claves": ["champinon"], "nombre_lidl": "Champiñón laminado", "formato": "bandeja 250 g", "precio_unitario": 1.59 },
     { "clave": "platano", "claves": ["platano"], "nombre_lidl": "Plátano de Canarias IGP", "formato": "pieza (~170 g)", "precio_unitario": 0.38 },
+    { "clave": "vinagre_manzana", "claves": ["vinagre de manzana", "vinagre"], "nombre_lidl": "Vinagre de manzana", "formato": "botella 1 L", "precio_unitario": 0.85 },
     { "clave": "manzana", "claves": ["manzana"], "nombre_lidl": "Manzana Golden", "formato": "pieza (~170 g)", "precio_unitario": 0.39 },
     { "clave": "salmon", "claves": ["salmon"], "nombre_lidl": "Lomos de salmón sin piel congelados", "formato": "pack 2 lomos", "precio_unitario": 4.99 },
     { "clave": "jamoncitos_pollo", "claves": ["jamoncito", "muslito", "muslo de pollo", "muslos de pollo"], "nombre_lidl": "Jamoncitos de pollo", "formato": "bandeja ~1 kg", "precio_unitario": 3.29 },
@@ -56,6 +57,19 @@
     { "clave": "tomate_triturado", "claves": ["tomate triturado"], "nombre_lidl": "Tomate triturado", "formato": "bote 400 g", "precio_unitario": 0.69 },
     { "clave": "atun", "claves": ["atun"], "nombre_lidl": "Atún claro en aceite de oliva", "formato": "pack 6 latas", "precio_unitario": 4.49 },
     { "clave": "mayonesa", "claves": ["mayonesa"], "nombre_lidl": "Mayonesa", "formato": "frasco 450 ml", "precio_unitario": 1.15 },
+    { "clave": "aceite_oliva_virgen_extra", "claves": ["aceite de oliva virgen extra", "aove"], "nombre_lidl": "Aceite de oliva virgen extra", "formato": "botella 1 L", "precio_unitario": 4.29 },
+    { "clave": "harina_fuerza", "claves": ["harina de fuerza"], "nombre_lidl": "Harina de fuerza", "formato": "paquete 1 kg", "precio_unitario": 0.89 },
+    { "clave": "levadura_panaderia", "claves": ["levadura de panaderia", "levadura seca de panaderia"], "nombre_lidl": "Levadura de panadería", "formato": "paquete", "precio_unitario": 1.29 },
+    { "clave": "sal_yodada", "claves": ["sal yodada"], "nombre_lidl": "Sal yodada fina", "formato": "paquete 1 kg", "precio_unitario": 0.39 },
+    { "clave": "pimienta_negra", "claves": ["pimienta negra"], "nombre_lidl": "Pimienta negra molida", "formato": "bote", "precio_unitario": 1.19 },
+    { "clave": "oregano", "claves": ["oregano"], "nombre_lidl": "Orégano", "formato": "bote", "precio_unitario": 0.89 },
+    { "clave": "pimenton_dulce", "claves": ["pimenton dulce", "pimenton"], "nombre_lidl": "Pimentón dulce", "formato": "bote", "precio_unitario": 1.49 },
+    { "clave": "ajos", "claves": ["ajos morados", "ajos"], "nombre_lidl": "Ajos morados", "formato": "malla 250 g", "precio_unitario": 1.69 },
+    { "clave": "salsa_soja", "claves": ["salsa de soja"], "nombre_lidl": "Salsa de soja", "formato": "botella 250 ml", "precio_unitario": 1.15 },
+    { "clave": "cafe_molido", "claves": ["cafe molido", "cafe en grano"], "nombre_lidl": "Café molido natural", "formato": "paquete 250 g", "precio_unitario": 2.29 },
+    { "clave": "comino", "claves": ["comino molido", "comino"], "nombre_lidl": "Comino molido", "formato": "bote", "precio_unitario": 0.99 },
+    { "clave": "curry", "claves": ["curry"], "nombre_lidl": "Curry en polvo", "formato": "bote", "precio_unitario": 0.99 },
+    { "clave": "laurel", "claves": ["hoja de laurel", "hojas de laurel", "laurel"], "nombre_lidl": "Hojas de laurel", "formato": "paquete", "precio_unitario": 0.79 },
     { "clave": "sesamo", "claves": ["sesamo"], "nombre_lidl": "Semillas de sésamo", "formato": "bote / bolsa", "precio_unitario": null, "nota": "No siempre hay en LIDL; mirar en la semana temática asiática o comprarlo en Mercadona." }
   ]
 }

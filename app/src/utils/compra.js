@@ -42,17 +42,18 @@ function reetiquetar(texto, usos) {
 }
 
 /**
- * Lista de la compra con los cambios hechos en el menú (platos cambiados, comidas fuera y
- * huecos rellenados). Parte de la lista publicada y, con data/compra_recetas.json, suma o
- * resta envases según lo que piden las recetas antes y después de los cambios.
+ * Lista de la compra con los cambios hechos en el menú (platos cambiados, comidas fuera,
+ * huecos rellenados y postres/tentempiés semanales). Parte de la lista publicada y, con
+ * data/compra_recetas.json, suma o resta envases según lo que piden las recetas antes y
+ * después de los cambios.
  *
  * Devuelve { pasillos, quitados, tomas, sinProducto }:
  * - pasillos: como lista_compra.json; los artículos tocados llevan ajuste { antes, delta };
  * - quitados: artículos que ya no hacen falta;
- * - tomas: cada toma cambiada { slot, etiqueta, original, nueva } (nueva null = comemos fuera);
+ * - tomas: cada toma cambiada o tentempié semanal { slot, etiqueta, original, nueva };
  * - sinProducto: ingredientes de recetas nuevas que no tienen producto asignado.
  */
-export function recalcularLista({ listaData, menuData, recetarioData, cambios, compraRecetas }) {
+export function recalcularLista({ listaData, menuData, recetarioData, cambios, tentempies = [], compraRecetas }) {
   const pasillos = (listaData?.pasillos || []).map((p) => ({ ...p, items: p.items.map((i) => ({ ...i })) }));
   const recetas = Object.fromEntries((recetarioData || []).map((r) => [r.id, r]));
   const tomas = [];
@@ -70,12 +71,45 @@ export function recalcularLista({ listaData, menuData, recetarioData, cambios, c
     const sueltos = compraRecetas ? compraRecetas.recetas?.[nueva.id]?.sin_producto || [] : nueva.ingredientes || [];
     if (sueltos.length) sinProducto.push({ slot, etiqueta: `${dia.dia} · ${tipo}`, receta: nueva, ingredientes: sueltos });
   });
+
+  const tentempiesValidos = (Array.isArray(tentempies) ? tentempies : [])
+    .map((t) => ({ id: t?.id, lotes: t?.lotes ?? 1 }))
+    .filter((t) => t.id && recetas[t.id] && t.lotes > 0);
+
+  for (const { id, lotes } of tentempiesValidos) {
+    const r = recetas[id];
+    const slot = `tentempie-${id}`;
+    const etiqueta = r.tipo === 'postre' ? 'Postre semanal' : 'Tentempié semanal';
+    const nueva = lotes > 1 ? { ...r, nombre: `${r.nombre} (×${lotes} lotes)` } : r;
+    tomas.push({
+      slot,
+      idx: 90,
+      tipo: r.tipo,
+      esTentempie: true,
+      etiqueta,
+      original: null,
+      nueva
+    });
+    const sueltos = compraRecetas ? compraRecetas.recetas?.[r.id]?.sin_producto || [] : r.ingredientes || [];
+    if (sueltos.length) sinProducto.push({ slot, etiqueta, receta: nueva, ingredientes: sueltos });
+  }
+
   tomas.sort((a, b) => a.idx - b.idx || TOMAS.indexOf(a.tipo) - TOMAS.indexOf(b.tipo));
 
   const quitados = [];
   if (compraRecetas && tomas.length) {
     const antes = necesidades(menuData, compraRecetas, (d, idx, tipo) => d[tipo]?.receta_id);
     const despues = necesidades(menuData, compraRecetas, (d, idx, tipo) => recetaDeToma(cambios, idx, tipo, d[tipo]));
+    for (const { id, lotes } of tentempiesValidos) {
+      const rCompra = compraRecetas.recetas?.[id];
+      if (!rCompra) continue;
+      const uso = recetas[id].tipo === 'postre' ? 'postres de la semana' : 'tentempiés de la semana';
+      for (const [clave, q] of Object.entries(rCompra.necesidades || {})) {
+        const n = (despues[clave] ||= { cantidad: 0, usos: [] });
+        n.cantidad += q * lotes;
+        if (!n.usos.includes(uso)) n.usos.push(uso);
+      }
+    }
     const porId = new Map();
     pasillos.forEach((p) => p.items.forEach((i) => porId.has(String(i.id)) || porId.set(String(i.id), i)));
 

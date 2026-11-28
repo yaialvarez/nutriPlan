@@ -274,6 +274,57 @@ assert.deepStrictEqual(
 );
 detenerSync();
 
+// 6. Integridad de IDs de Mercadona en despensa_base.json
+const despensaBase = cargarJson(path.join(DATA_DIR, 'despensa_base.json'));
+const catalogoMercadona = cargarJson(path.join(DATA_DIR, 'catalogo', 'mercadona.json')).productos || [];
+const catalogoIds = new Map(catalogoMercadona.map((p) => [String(p.id), p]));
+for (const art of despensaBase.articulos || []) {
+  if (art.mercadona !== null && art.mercadona !== undefined) {
+    const prod = catalogoIds.get(String(art.mercadona.id));
+    assert.ok(prod, `despensa_base.json: ID '${art.mercadona.id}' (${art.id}) no existe en catalogo/mercadona.json`);
+    assert.ok(
+      typeof art.mercadona.precio_unitario === 'number' && art.mercadona.precio_unitario > 0,
+      `despensa_base.json: precio_unitario inválido en '${art.id}'`
+    );
+  }
+}
+
+// 7. Auto-recálculo de Batch Cooking y recordatorio de congelador (promptBatch.js)
+const { recalcularBatch, recordatorioCongelador } = await import('../app/src/utils/promptBatch.js');
+const batchVivo = recalcularBatch({ menuData: menuActivo, recetarioData: recetario, cambios: cambiosEscenario1 });
+assert.strictEqual(batchVivo.recalculado, true);
+assert.ok(Array.isArray(batchVivo.cronograma_pasos) && batchVivo.cronograma_pasos.length >= 2);
+const [yi, mi, di] = menuActivo.fecha_inicio.split('-').map(Number);
+const miercolesMenu = new Date(yi, mi - 1, di + 4); // sábado + 4 = miércoles (mañana jueves)
+const avisoMiercoles = recordatorioCongelador({
+  menuData: menuActivo,
+  recetarioData: recetario,
+  cambios: {},
+  ref: miercolesMenu,
+});
+if (menuActivo.dias[5]?.comida?.receta_id) {
+  const recJueves = recetario.find((r) => r.id === menuActivo.dias[5].comida.receta_id);
+  if (recJueves?.apto_batch_cooking) {
+    assert.ok(avisoMiercoles && avisoMiercoles.slotManana === '5-comida', 'recordatorioCongelador no detectó el tupper del jueves');
+  }
+}
+
+// 8. Integración de postres/tentempiés semanales en recalcularLista (compra.js)
+const recConTentempie = recalcularLista({
+  listaData: listaActiva,
+  menuData: menuActivo,
+  recetarioData: recetario,
+  cambios: {},
+  tentempies: [{ id: 'bizcocho_platano_avena_nueces', lotes: 1 }],
+  compraRecetas,
+});
+assert.ok(
+  recConTentempie.tomas.some((t) => t.esTentempie && t.slot === 'tentempie-bizcocho_platano_avena_nueces'),
+  'recalcularLista no incluyó el postre semanal en tomas'
+);
+const tieneCoposAvena = recConTentempie.pasillos.some((p) => p.items.some((i) => String(i.id) === '86341'));
+assert.ok(tieneCoposAvena, 'recalcularLista no añadió los copos de avena del bizcocho a los pasillos');
+
 console.log(
-  `[OK] Paridad Python <-> JS verificada: ${recetario.length} recetas (0 sin producto), ${pyOut.resultados.length} escenarios semanales, deltas de compra y sync global.`
+  `[OK] Paridad Python <-> JS verificada: ${recetario.length} recetas (0 sin producto), ${pyOut.resultados.length} escenarios semanales, compra, despensa, batch vivo, tentempiés y sync global.`
 );

@@ -1,4 +1,4 @@
-import { fechasDelMenu, recetaDeToma, FUERA } from './semana.js';
+import { fechasDelMenu, indiceHoy, recetaDeToma, FUERA } from './semana.js';
 
 /**
  * Prompt para pedir a una IA las instrucciones del batch cooking con el menú tal y como
@@ -196,4 +196,141 @@ export function generarPromptBatch({ menuData, recetarioData, cambios = {}, nutr
 
   s.push('', 'Responde en español, con pasos cortos y claros que pueda seguir con el móvil en la cocina.');
   return s.join('\n');
+}
+
+const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+const nombreCorto = (nombre) => nombre.split(/,| con | y | en salsa | sobre /)[0].toLowerCase();
+
+/**
+ * Recalcula directamente la guía de batch cooking del domingo a partir del menú actual
+ * (incluidos cambios, comidas fuera y huecos rellenados), replicando el formato de _batch.
+ */
+export function recalcularBatch({ menuData, recetarioData, cambios = {} }) {
+  const tomas = clasificarTomas({ menuData, recetarioData, cambios });
+  const batch = tomas.filter((t) => t.modo === 'batch');
+  if (batch.length === 0) {
+    return {
+      recalculado: true,
+      sinPlatos: true,
+      duracion_estimada_minutos: 0,
+      resumen: 'Esta semana no quedan comidas de tupper para preparar el domingo.',
+      equipamiento: [],
+      cronograma_pasos: [],
+      conservacion: ''
+    };
+  }
+
+  const ordenados = [...batch].sort((a, b) => (b.receta.tiempo_minutos || 30) - (a.receta.tiempo_minutos || 30));
+  const total = batch.reduce((a, t) => a + (t.receta.tiempo_minutos || 30), 0);
+  const duracionMin = Math.max(45, Math.round((total * 0.55) / 15) * 15);
+
+  const pasos = [
+    {
+      orden: 1,
+      clave: 'prep',
+      tiempo: '00:00 - 00:10',
+      accion:
+        'Sacar todo, lavar y picar la verdura de las recetas del batch. Si hay pescado congelado para los tuppers, descongelarlo en la nevera desde la mañana.'
+    }
+  ];
+
+  let cursor = 10;
+  let fin = 10;
+  ordenados.forEach((t, idx) => {
+    const tMin = t.receta.tiempo_minutos || 30;
+    const ini = cursor;
+    const finR = cursor + tMin;
+    fin = Math.max(fin, finR);
+    cursor += Math.max(10, Math.floor(tMin / 2));
+    const lugar = t.fecha?.getDay() >= 4 ? 'al congelador' : 'a la nevera';
+    const diaCorto = t.dia.dia.split(' ')[0].toLowerCase();
+    pasos.push({
+      orden: idx + 2,
+      clave: `plato-${t.slot}-${t.receta.id}`,
+      tiempo: `${hhmm(ini)} - ${hhmm(finR)}`,
+      cambiada: !!t.cambiada,
+      accion: `${t.receta.nombre} (tupper del ${diaCorto}, ${lugar}): ${(t.receta.pasos_preparacion || []).join(' ')}`
+    });
+  });
+
+  const nCongelador = batch.filter((t) => t.fecha?.getDay() >= 4).length;
+  const nNevera = batch.length - nCongelador;
+  const partesEnv = [];
+  if (nNevera) {
+    partesEnv.push(`${nNevera} ${nNevera === 1 ? 'tupper' : 'tuppers'} a la nevera a 4 °C (máx. 3 días)`);
+  }
+  if (nCongelador) {
+    partesEnv.push(`${nCongelador} ${nCongelador === 1 ? 'tupper' : 'tuppers'} al congelador (pasarlos a la nevera la noche anterior)`);
+  }
+  pasos.push({
+    orden: pasos.length + 1,
+    clave: 'envasado',
+    tiempo: `${hhmm(fin)} - ${hhmm(fin + 10)}`,
+    accion: `Envasado: ${partesEnv.join('; ')}.`
+  });
+
+  const horno = batch.some((t) => (t.receta.pasos_preparacion || []).join(' ').toLowerCase().includes('horno'));
+  const equipamiento = ['Arrocera u olla grande para el arroz o la pasta', '2 cazuelas amplias para los guisos', '2 sartenes'];
+  if (horno) equipamiento.push('Bandeja de horno');
+  equipamiento.push(
+    `${batch.length * 2} recipientes herméticos de cristal${nCongelador ? ` (${nCongelador * 2} aptos para congelador)` : ''}`
+  );
+
+  const nombres = batch.map((t) => `${nombreCorto(t.receta.nombre)} (${t.dia.dia.split(' ')[0].toLowerCase()})`);
+  const resumen = `Sesión del domingo por la tarde (~${duracion(duracionMin)}) con ${
+    batch.length === 1 ? 'el tupper' : `los ${batch.length} tuppers`
+  } de la semana: ${unir(nombres)}.`;
+
+  let conservacion;
+  if (nNevera && nCongelador) {
+    conservacion =
+      'Lunes a miércoles en nevera (máx. 3 días); jueves y viernes congelados el domingo para no pasar de 4 días de nevera, sobre todo el pescado.';
+  } else if (nCongelador) {
+    conservacion = 'Jueves y viernes al congelador el domingo; pásalos a la nevera la noche anterior para descongelarlos con seguridad.';
+  } else {
+    conservacion = 'Lunes a miércoles en nevera a 4 °C (máx. 3 días).';
+  }
+
+  return {
+    recalculado: true,
+    sinPlatos: false,
+    duracion_estimada_minutos: duracionMin,
+    resumen,
+    equipamiento,
+    cronograma_pasos: pasos,
+    conservacion
+  };
+}
+
+/** true si la toma es comida de jueves o viernes con tupper del batch (va al congelador). */
+export function esTupperCongelador({ tipo, fecha, receta, fuera }) {
+  return !fuera && tipo === 'comida' && (fecha?.getDay() === 4 || fecha?.getDay() === 5) && !!receta?.apto_batch_cooking;
+}
+
+/**
+ * Si hoy es miércoles o jueves y mañana (jueves o viernes) toca tupper del batch guardado en el
+ * congelador, devuelve los datos para mostrar el aviso nocturno de pasarlo a la nevera.
+ */
+export function recordatorioCongelador({ menuData, recetarioData, cambios = {}, ref }) {
+  const idxHoy = indiceHoy(menuData, ref);
+  if (idxHoy < 0 || idxHoy + 1 >= (menuData?.dias?.length || 0)) return null;
+
+  const fechas = fechasDelMenu(menuData);
+  const idxManana = idxHoy + 1;
+  const diaMananaObj = menuData.dias[idxManana];
+  const fechaManana = fechas[idxManana];
+  const slotManana = `${idxManana}-comida`;
+  const fuera = cambios[slotManana] === FUERA;
+  const idManana = recetaDeToma(cambios, idxManana, 'comida', diaMananaObj?.comida);
+  const recetaManana = (recetarioData || []).find((r) => r.id === idManana);
+
+  if (esTupperCongelador({ tipo: 'comida', fecha: fechaManana, receta: recetaManana, fuera })) {
+    return {
+      slotManana,
+      idxManana,
+      diaManana: diaMananaObj.dia,
+      plato: recetaManana.nombre
+    };
+  }
+  return null;
 }
