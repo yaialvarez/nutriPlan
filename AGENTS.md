@@ -93,14 +93,14 @@ nutriPlan/
   - Al bloquear (`handleLock`), `guardarBovedaBloqueo(key)` cifra en `nutriplan_boveda` las claves de estado en `localStorage` y las limpia en claro; al desbloquear, `restaurarBovedaBloqueo(key)` las restaura.
   - En producción (`vite build`), `vite.config.js` inyecta `<meta http-equiv="Content-Security-Policy">` estricta sin `'unsafe-inline'` en `script-src` (el tema inicial se carga desde `public/theme.js`).
 - **Pestañas principales:**
-  1. `CalendarioSemanal.jsx` + `CambiarPlatoModal.jsx` (evaluación de equilibrio en vivo con `utils/equilibrio.js`, soporte «comemos fuera» `FUERA = '__fuera__'`).
-  2. `GuiaBatchCooking.jsx` + `PromptBatchModal.jsx` (pasos con progreso persistido, Screen Wake Lock y detección de desfase con generador de prompt `utils/promptBatch.js`).
-  3. `ListaCompra.jsx` (recálculo de envases en vivo con `utils/compra.js`, modo Mercadona/LIDL con precios editables en localStorage, «Ya lo tengo», extras, despensa).
+  1. `CalendarioSemanal.jsx` + `CambiarPlatoModal.jsx` + `TentempiesSemana.jsx` (evaluación de equilibrio en vivo con `utils/equilibrio.js`, buscador al cambiar plato, soporte «comemos fuera» `FUERA = '__fuera__'`, aviso nocturno de descongelar tuppers de jueves/viernes y selector semanal de postres/tentempiés sincronizado con la compra).
+  2. `GuiaBatchCooking.jsx` + `PromptBatchModal.jsx` (auto-recálculo directo en cliente del cronograma de Batch Cooking con `recalcularBatch` al cambiar platos, pasos con progreso persistido, Screen Wake Lock y generador opcional de prompt en `utils/promptBatch.js`).
+  3. `ListaCompra.jsx` (recálculo de envases en vivo con `utils/compra.js` incluyendo cambios de menú y postres/tentempiés, botón «Se ha acabado» en básicos de `despensa_base.json` con subida directa al pasillo y persistencia global `despensa_agotada`, modo Mercadona/LIDL, «Ya lo tengo», extras).
   4. `Recetario.jsx` + `FichaRecetaModal.jsx` (buscador y filtros combinables).
-  5. `BitacoraProgreso.jsx` (sin pesos hardcoded en código fuente; entradas de peso/gym cifradas en `localStorage` con `CryptoKey` y sincronizadas vía `globales` en `sync.js`).
+  5. `BitacoraProgreso.jsx` (sin pesos hardcoded en código fuente; gráficas SVG interactivas de evolución y media móvil de 4 semanas para `Lord.I` y `Doña.Y`, cifradas en `localStorage` con `CryptoKey` y sincronizadas vía `globales.bitacora` en `sync.js`).
 - **Estado y sincronización (`utils/semana.js`, `utils/sync.js`, `SincronizarModal.jsx`):**
-  - `useEstadoSemanal(nombre, semana, inicial)` liga el estado en `localStorage` a la clave de semana y limpia semanas viejas.
-  - `sync.js` implementa un CRDT *Last-Write-Wins* por clave (`{ v, t }`) con `campos` (ligados a la semana) y `globales` (persistentes entre semanas, p. ej. `bitacora`), sincronizado cada 30 s vía GitHub Gist secreto cifrado (token con scope `gist` guardado cifrado en `localStorage`) o enlaces `#sync=...` comprimidos con `deflate-raw`.
+  - `useEstadoSemanal(nombre, semana, inicial)` liga el estado en `localStorage` a la clave de semana (`cambios`, `tentempies`, `descongelar`, `compra`, `tengo`, `extras`, `batch`) y limpia semanas viejas.
+  - `sync.js` implementa un CRDT *Last-Write-Wins* por clave (`{ v, t }`) con `campos` (ligados a la semana) y `globales` (persistentes entre semanas: `bitacora`, `despensa_agotada`), sincronizado cada 30 s vía GitHub Gist secreto cifrado (token con scope `gist` guardado cifrado en `localStorage`) o enlaces `#sync=...` comprimidos con `deflate-raw`.
 - **Offline y tema:** Service Worker en `app/public/sw.js` (`portal-v3`, `network-first` en HTML, `cache-first` en assets propios y caché separada `IMG_CACHE` acotada a 80 imágenes externas FIFO); modo oscuro mediante clase `.dark` en `<html>` y overrides en `app/src/index.css`.
 
 ### Capa CI/CD (`.github/workflows/`)

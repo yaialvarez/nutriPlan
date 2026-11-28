@@ -47,6 +47,7 @@ import { iniciarSync, detenerSync, aplicarEnlace, suscribirEstado } from './util
 // Componentes (pantalla inicial y primera pestaña estáticos; resto en chunks diferidos)
 import LockScreen from './components/LockScreen';
 import CalendarioSemanal from './components/CalendarioSemanal';
+import TentempiesSemana from './components/TentempiesSemana';
 const GuiaBatchCooking = lazy(() => import('./components/GuiaBatchCooking'));
 const ListaCompra = lazy(() => import('./components/ListaCompra'));
 const Recetario = lazy(() => import('./components/Recetario'));
@@ -183,6 +184,7 @@ export default function App() {
   const nutricionBase = files?.['nutricion_base.json'] || SIN_DATOS;
   const semana = claveSemana(menuData);
   const [cambios, setCambios] = useEstadoSemanal('cambios', semana, {});
+  const [tentempies, setTentempies] = useEstadoSemanal('tentempies', semana, []);
   const reglas = files?.['reglas_semana.json'] || null;
   const clases = useMemo(() => clasificarRecetario(recetarioData, reglas), [recetarioData, reglas]);
 
@@ -309,17 +311,26 @@ export default function App() {
       {/* Contenido Principal */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 w-full flex-1">
         {activeTab === 'menu' && (
-          <CalendarioSemanal
-            menuData={menuData}
-            recetarioData={recetarioData}
-            nutricion={nutricion}
-            nutricionBase={nutricionBase}
-            reglas={reglas}
-            clases={clases}
-            cambios={cambios}
-            onSelectReceta={(receta) => setSelectedReceta(receta)}
-            onCambiar={(idx, tipo) => setCambiando({ idx, tipo })}
-          />
+          <div className="space-y-6">
+            <CalendarioSemanal
+              menuData={menuData}
+              recetarioData={recetarioData}
+              nutricion={nutricion}
+              nutricionBase={nutricionBase}
+              reglas={reglas}
+              clases={clases}
+              cambios={cambios}
+              onSelectReceta={(receta) => setSelectedReceta(receta)}
+              onCambiar={(idx, tipo) => setCambiando({ idx, tipo })}
+            />
+            <TentempiesSemana
+              recetarioData={recetarioData}
+              nutricion={nutricion}
+              tentempies={tentempies}
+              onChange={setTentempies}
+              onSelectReceta={(receta) => setSelectedReceta(receta)}
+            />
+          </div>
         )}
 
         <Suspense
@@ -350,6 +361,7 @@ export default function App() {
               menuData={menuData}
               recetarioData={recetarioData}
               cambios={cambios}
+              tentempies={tentempies}
               compraRecetas={files?.['compra_recetas.json']}
             />
           )}

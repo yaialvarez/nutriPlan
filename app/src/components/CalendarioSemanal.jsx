@@ -11,9 +11,12 @@ import {
   AlertTriangle,
   Clock,
   Scale,
-  Plus
+  Plus,
+  Snowflake,
+  CheckCircle2
 } from 'lucide-react';
-import { FUERA, fechasDelMenu, indiceHoy, menuCaducado, recetaDeToma } from '../utils/semana';
+import { claveSemana, FUERA, fechasDelMenu, indiceHoy, menuCaducado, recetaDeToma, useEstadoSemanal } from '../utils/semana';
+import { esTupperCongelador, recordatorioCongelador } from '../utils/promptBatch';
 import { evaluarSemana } from '../utils/equilibrio';
 
 const fmtFecha = (f) => f?.toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
@@ -169,12 +172,28 @@ function EquilibrioSemana({ menuData, recetarioData, nutricion, nutricionBase, r
   );
 }
 
-function Toma({ tipo, toma, idx, cambios, recetario, nutricion, abierta, onSelectReceta, onCambiar }) {
+function Toma({
+  tipo,
+  toma,
+  idx,
+  fecha,
+  cambios,
+  recetario,
+  nutricion,
+  abierta,
+  onSelectReceta,
+  onCambiar,
+  descongelados,
+  onToggleDescongelado
+}) {
   const [verAdaptaciones, setVerAdaptaciones] = useState(abierta);
+  const slot = `${idx}-${tipo}`;
   const recetaId = recetaDeToma(cambios, idx, tipo, toma);
-  const cambiada = !!cambios[`${idx}-${tipo}`];
-  const fuera = cambios[`${idx}-${tipo}`] === FUERA;
+  const cambiada = !!cambios[slot];
+  const fuera = cambios[slot] === FUERA;
   const receta = recetario.find((r) => r.id === recetaId);
+  const tupperCongelador = esTupperCongelador({ tipo, fecha, receta, fuera });
+  const yaEnNevera = !!descongelados?.[slot];
   const n = nutricion[recetaId];
   const esComida = tipo === 'comida';
   const Icon = esComida ? Sun : Moon;
@@ -250,6 +269,21 @@ function Toma({ tipo, toma, idx, cambios, recetario, nutricion, abierta, onSelec
             Lord.I ~{n.lord_i.proteina_g} g prot · Doña.Y ~{n.dona_y.proteina_g} g prot
           </span>
         )}
+        {tupperCongelador && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleDescongelado?.(slot);
+            }}
+            className={`font-semibold px-2 py-0.5 rounded-full inline-flex items-center gap-1 transition-colors ${
+              yaEnNevera ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'
+            }`}
+          >
+            {yaEnNevera ? <CheckCircle2 className="w-3.5 h-3.5" /> : <Snowflake className="w-3.5 h-3.5" />}
+            {yaEnNevera ? 'En nevera' : 'Congelador · sacar noche antes'}
+          </button>
+        )}
       </div>
 
       {(adaptI?.porcion || adaptY?.porcion) && (
@@ -303,7 +337,7 @@ function Toma({ tipo, toma, idx, cambios, recetario, nutricion, abierta, onSelec
   );
 }
 
-function TarjetaDia({ dia, idx, fecha, esHoy, props }) {
+function TarjetaDia({ dia, idx, fecha, esHoy, props, descongelados, onToggleDescongelado }) {
   const totales = totalesDia(dia, idx, props.cambios, props.nutricion, props.nutricionBase);
   return (
     <div
@@ -324,8 +358,28 @@ function TarjetaDia({ dia, idx, fecha, esHoy, props }) {
         {!esHoy && fecha && <span className="text-xs text-slate-500">{fmtFecha(fecha)}</span>}
       </div>
       <div className="p-4 sm:p-5 space-y-3 flex-1">
-        <Toma tipo="comida" toma={dia.comida} idx={idx} abierta={esHoy} {...props} recetario={props.recetarioData} />
-        <Toma tipo="cena" toma={dia.cena} idx={idx} abierta={esHoy} {...props} recetario={props.recetarioData} />
+        <Toma
+          tipo="comida"
+          toma={dia.comida}
+          idx={idx}
+          fecha={fecha}
+          abierta={esHoy}
+          {...props}
+          recetario={props.recetarioData}
+          descongelados={descongelados}
+          onToggleDescongelado={onToggleDescongelado}
+        />
+        <Toma
+          tipo="cena"
+          toma={dia.cena}
+          idx={idx}
+          fecha={fecha}
+          abierta={esHoy}
+          {...props}
+          recetario={props.recetarioData}
+          descongelados={descongelados}
+          onToggleDescongelado={onToggleDescongelado}
+        />
         <ResumenNutricional totales={totales} nutricionBase={props.nutricionBase} />
       </div>
     </div>
@@ -334,6 +388,13 @@ function TarjetaDia({ dia, idx, fecha, esHoy, props }) {
 
 export default function CalendarioSemanal(props) {
   const { menuData } = props;
+  const semana = claveSemana(menuData);
+  const [descongelados, setDescongelados] = useEstadoSemanal('descongelar', semana, {});
+  const toggleDescongelado = (slot) => setDescongelados((prev) => ({ ...prev, [slot]: !prev[slot] }));
+  const avisoCongelador = useMemo(
+    () => recordatorioCongelador({ menuData, recetarioData: props.recetarioData, cambios: props.cambios }),
+    [menuData, props.recetarioData, props.cambios]
+  );
   const dias = useMemo(() => menuData?.dias || [], [menuData]);
   const fechas = useMemo(() => fechasDelMenu(menuData), [menuData]);
   const idxHoy = indiceHoy(menuData);
@@ -359,6 +420,45 @@ export default function CalendarioSemanal(props) {
             <p>Está pendiente de actualizar; mientras tanto se muestra el último menú publicado.</p>
           </div>
         </div>
+      )}
+
+      {avisoCongelador && (
+        descongelados[avisoCongelador.slotManana] ? (
+          <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl px-4 py-3 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5 text-sm">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+              <span>
+                Tupper de mañana (<strong>{avisoCongelador.plato}</strong>) ya pasado a la nevera
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleDescongelado(avisoCongelador.slotManana)}
+              className="text-xs font-semibold text-emerald-800 hover:text-emerald-950 underline shrink-0"
+            >
+              Deshacer
+            </button>
+          </div>
+        ) : (
+          <div className="bg-sky-50 border border-sky-300 text-sky-900 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3 text-sm">
+              <Snowflake className="w-5 h-5 text-sky-700 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold">
+                  ❄️ Acuérdate esta noche: saca del congelador a la nevera el tupper de mañana ({avisoCongelador.diaManana})
+                </p>
+                <p className="text-sky-800 mt-0.5">{avisoCongelador.plato}</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => toggleDescongelado(avisoCongelador.slotManana)}
+              className="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold shrink-0 transition-colors"
+            >
+              Ya está en la nevera
+            </button>
+          </div>
+        )
       )}
 
       {/* Banner resumen de semana */}
@@ -404,7 +504,16 @@ export default function CalendarioSemanal(props) {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {visibles.map((i) => (
-          <TarjetaDia key={`${i}-${dias[i].dia}`} dia={dias[i]} idx={i} fecha={fechas[i]} esHoy={i === idxHoy} props={props} />
+          <TarjetaDia
+            key={`${i}-${dias[i].dia}`}
+            dia={dias[i]}
+            idx={i}
+            fecha={fechas[i]}
+            esHoy={i === idxHoy}
+            props={props}
+            descongelados={descongelados}
+            onToggleDescongelado={toggleDescongelado}
+          />
         ))}
       </div>
 
@@ -421,7 +530,16 @@ export default function CalendarioSemanal(props) {
           {verPasados && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 opacity-80">
               {pasados.map((i) => (
-                <TarjetaDia key={`${i}-${dias[i].dia}`} dia={dias[i]} idx={i} fecha={fechas[i]} esHoy={false} props={props} />
+                <TarjetaDia
+                  key={`${i}-${dias[i].dia}`}
+                  dia={dias[i]}
+                  idx={i}
+                  fecha={fechas[i]}
+                  esHoy={false}
+                  props={props}
+                  descongelados={descongelados}
+                  onToggleDescongelado={toggleDescongelado}
+                />
               ))}
             </div>
           )}

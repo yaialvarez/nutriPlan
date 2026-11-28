@@ -20,6 +20,7 @@ import {
 import { useEstadoSemanal } from '../utils/semana';
 import { precioLidl } from '../utils/supermercados';
 import { recalcularLista } from '../utils/compra';
+import { anotarGlobal, escucharGlobal, leerGlobal } from '../utils/sync';
 
 const SUPER_KEY = 'menuia_supermercado';
 const PRECIOS_LIDL_KEY = 'menuia_precios_lidl_usuario';
@@ -41,12 +42,15 @@ const guardarLocal = (clave, valor) => {
   }
 };
 
-export default function ListaCompra({ listaData, despensaData, preciosLidl, semana, menuData, recetarioData, cambios, compraRecetas }) {
+export default function ListaCompra({ listaData, despensaData, preciosLidl, semana, menuData, recetarioData, cambios, tentempies, compraRecetas }) {
   // Estado ligado a la semana: se vacía solo al publicar un menú nuevo
   const [checkedMap, setCheckedMap] = useEstadoSemanal('compra', semana, {});
   const [tengoMap, setTengoMap] = useEstadoSemanal('tengo', semana, {});
   const [extras, setExtras] = useEstadoSemanal('extras', semana, []);
   const [nuevoExtra, setNuevoExtra] = useState('');
+
+  // Despensa agotada: estado global (persiste entre cambios de semana y se sincroniza entre móviles)
+  const [agotadosMap, setAgotadosMap] = useState(() => leerGlobal('despensa_agotada') || {});
 
   const [searchTerm, setSearchTerm] = useState('');
   const [hideChecked, setHideChecked] = useState(false);
@@ -63,6 +67,7 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
 
   useEffect(() => guardarLocal(SUPER_KEY, supermercado), [supermercado]);
   useEffect(() => guardarLocal(PRECIOS_LIDL_KEY, preciosUsuario), [preciosUsuario]);
+  useEffect(() => escucharGlobal('despensa_agotada', (remoto) => setAgotadosMap(remoto || {})), []);
 
   const toggleItem = (itemId) => {
     setCheckedMap(prev => ({
@@ -78,6 +83,45 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
     }));
   };
 
+  const toggleAgotado = (artId) => {
+    const next = { ...agotadosMap };
+    if (next[artId]) {
+      delete next[artId];
+      setCheckedMap(prev => {
+        const clave = `desp-${artId}`;
+        if (!prev[clave]) return prev;
+        const copia = { ...prev };
+        delete copia[clave];
+        return copia;
+      });
+    } else {
+      next[artId] = true;
+    }
+    setAgotadosMap(next);
+    anotarGlobal('despensa_agotada', next);
+  };
+
+  const limpiarRepuestosComprados = () => {
+    const next = { ...agotadosMap };
+    const compradosKeys = [];
+    Object.keys(next).forEach((artId) => {
+      if (next[artId] && checkedMap[`desp-${artId}`]) {
+        delete next[artId];
+        compradosKeys.push(`desp-${artId}`);
+      }
+    });
+    if (!compradosKeys.length) return;
+    setAgotadosMap(next);
+    anotarGlobal('despensa_agotada', next);
+    setCheckedMap(prev => {
+      const copia = { ...prev };
+      compradosKeys.forEach(k => {
+        delete copia[k];
+      });
+      return copia;
+    });
+  };
+
   const addExtra = (e) => {
     e.preventDefault();
     const nombre = nuevoExtra.trim();
@@ -90,10 +134,10 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
     setExtras(prev => prev.filter(x => x.id !== id));
   };
 
-  // Lista recalculada con los platos cambiados, las comidas fuera y los huecos rellenados del menú
+  // Lista recalculada con los platos cambiados, las comidas fuera, los tentempiés y los huecos rellenados del menú
   const recalculada = useMemo(
-    () => recalcularLista({ listaData, menuData, recetarioData, cambios, compraRecetas }),
-    [listaData, menuData, recetarioData, cambios, compraRecetas]
+    () => recalcularLista({ listaData, menuData, recetarioData, cambios, tentempies, compraRecetas }),
+    [listaData, menuData, recetarioData, cambios, tentempies, compraRecetas]
   );
 
   const uncheckAll = () => {
@@ -102,8 +146,39 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
     }
   };
 
+  // Combina los pasillos de la semana con los básicos de despensa marcados como agotados
+  const pasillosConDespensa = useMemo(() => {
+    const base = recalculada.pasillos.map(p => ({ ...p, items: [...p.items] }));
+    (despensaData?.articulos || []).forEach(art => {
+      if (!agotadosMap[art.id]) return;
+      const item = {
+        id: `desp-${art.id}`,
+        esDespensa: true,
+        despensaId: art.id,
+        nombre: art.mercadona?.nombre || art.nombre,
+        nombre_receta: art.nombre,
+        pasillo: art.mercadona?.pasillo || 'Otros / Suplementación',
+        subseccion: art.categoria || '',
+        cantidad: 1,
+        unidad_receta: art.mercadona?.unidad || 'ud',
+        precio_unitario: art.mercadona?.precio_unitario ?? null,
+        precio_total: art.mercadona?.precio_unitario ?? null,
+        precio_referencia: art.mercadona?.precio_referencia || 0,
+        formato_referencia: art.mercadona?.formato_referencia || 'kg',
+        thumbnail: ''
+      };
+      let pasillo = base.find(p => p.nombre_pasillo === item.pasillo);
+      if (!pasillo) {
+        pasillo = { nombre_pasillo: item.pasillo, subtotal: 0, items: [] };
+        base.push(pasillo);
+      }
+      pasillo.items.push(item);
+    });
+    return base;
+  }, [recalculada, despensaData, agotadosMap]);
+
   // Cada artículo lleva su precio en el supermercado elegido (precioVista)
-  const pasillos = useMemo(() => recalculada.pasillos.map(p => ({
+  const pasillos = useMemo(() => pasillosConDespensa.map(p => ({
     ...p,
     items: p.items.map(i => {
       const lidl = precioLidl(i, productosLidl, preciosUsuario);
@@ -114,7 +189,7 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
         unitarioVista: esLidl ? lidl.unitario : i.precio_unitario
       };
     })
-  })), [recalculada, productosLidl, preciosUsuario, esLidl]);
+  })), [pasillosConDespensa, productosLidl, preciosUsuario, esLidl]);
 
   // Comparativa de ambos supermercados sobre lo que hay que comprar y tiene precio en los dos
   const comparativa = useMemo(() => {
@@ -241,7 +316,8 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
         if (tengoMap[i.id || i.nombre]) return;
         const check = checkedMap[i.id || i.nombre] ? '✓' : '•';
         const precio = i.precioVista != null ? `${i.precioVista.toFixed(2)}€` : 'sin precio';
-        texto += `${check} ${i.nombre_receta || i.nombre} (${i.cantidad} ${i.unidad_receta}) - ${precio}\n`;
+        const marcaDespensa = i.esDespensa ? ' [Despensa]' : '';
+        texto += `${check} ${i.nombre_receta || i.nombre}${marcaDespensa} (${i.cantidad} ${i.unidad_receta}) - ${precio}\n`;
       });
       texto += `\n`;
     });
@@ -517,6 +593,11 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
                             <span className="bg-slate-100 px-2 py-0.5 rounded font-medium text-slate-700">
                               {item.cantidad} x {item.unidad_receta || 'ud'}
                             </span>
+                            {item.esDespensa && (
+                              <span className="bg-amber-100 text-amber-800 px-2 py-0.5 rounded font-semibold">
+                                Reponer despensa
+                              </span>
+                            )}
                             {item.ajuste && item.ajuste.delta !== 0 && (
                               <span className="bg-violet-100 text-violet-800 px-2 py-0.5 rounded font-semibold">
                                 {item.nuevo ? 'Nuevo por cambios del menú' : `${item.ajuste.delta > 0 ? '+' : '−'}${Math.abs(item.ajuste.delta)} por cambios (antes ${item.ajuste.antes})`}
@@ -530,21 +611,34 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
                                 {item.precio_referencia.toFixed(2)} €/{item.formato_referencia}
                               </span>
                             )}
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                toggleTengo(itemKey);
-                              }}
-                              className={`px-2 py-1 rounded-md font-semibold border ${
-                                enCasa
-                                  ? 'bg-sky-100 text-sky-800 border-sky-300'
-                                  : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
-                              }`}
-                              aria-pressed={enCasa}
-                            >
-                              {enCasa ? 'En casa · deshacer' : 'Ya lo tengo'}
-                            </button>
+                            {item.esDespensa ? (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleAgotado(item.despensaId);
+                                }}
+                                className="px-2 py-1 rounded-md font-semibold border bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100"
+                              >
+                                Ya repuesto · quitar
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleTengo(itemKey);
+                                }}
+                                className={`px-2 py-1 rounded-md font-semibold border ${
+                                  enCasa
+                                    ? 'bg-sky-100 text-sky-800 border-sky-300'
+                                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                                }`}
+                                aria-pressed={enCasa}
+                              >
+                                {enCasa ? 'En casa · deshacer' : 'Ya lo tengo'}
+                              </button>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -606,7 +700,11 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
                 <li key={t.slot} className="text-slate-700">
                   <span className="font-bold text-slate-900">{t.etiqueta}:</span>{' '}
                   {t.nueva ? t.nueva.nombre : 'comemos fuera'}
-                  {t.original ? <span className="text-slate-500"> (antes: {t.original})</span> : <span className="text-slate-500"> (antes: sin plato)</span>}
+                  {t.original ? (
+                    <span className="text-slate-500"> (antes: {t.original})</span>
+                  ) : (
+                    <span className="text-slate-500"> {t.esTentempie ? '(añadido para la semana)' : '(antes: sin plato)'}</span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -697,45 +795,120 @@ export default function ListaCompra({ listaData, despensaData, preciosLidl, sema
       </div>
 
       {/* Sección Despensa Base Excluida */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-        <button
-          onClick={() => setShowDespensa(!showDespensa)}
-          className="w-full flex items-center justify-between text-left"
-        >
-          <div className="flex items-center gap-2">
-            <Archive className="w-5 h-5 text-emerald-600" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                Básicos de Despensa Habituales
-              </h3>
-              <p className="text-xs text-slate-500">
-                Artículos que se asumen en casa y no se compran cada semana (sal yodada, AOVE, especias, etc.)
-              </p>
-            </div>
-          </div>
-          <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg">
-            {showDespensa ? 'Ocultar' : 'Revisar despensa'}
-          </span>
-        </button>
+      {(() => {
+        const articulosDespensa = despensaData?.articulos || [];
+        const numAgotados = articulosDespensa.filter((art) => !!agotadosMap[art.id]).length;
+        const numAgotadosEnCarro = articulosDespensa.filter((art) => !!agotadosMap[art.id] && !!checkedMap[`desp-${art.id}`]).length;
 
-        {showDespensa && (
-          <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-            {despensaData?.articulos?.map((art) => (
-              <div 
-                key={art.id}
-                className="text-xs p-2.5 rounded-lg border border-slate-100 bg-slate-50 flex items-start justify-between"
-              >
-                <div>
-                  <div className="font-semibold text-slate-800">{art.nombre}</div>
-                  <div className="text-xs text-slate-400">{art.categoria}</div>
-                  {art.nota && <div className="text-xs text-emerald-700 mt-0.5">{art.nota}</div>}
-                  {art.uso_exclusivo && <div className="text-xs text-rose-700 font-medium">{art.uso_exclusivo}</div>}
+        return (
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <button
+              type="button"
+              onClick={() => setShowDespensa(!showDespensa)}
+              className="w-full flex items-center justify-between gap-3 text-left"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Archive className="w-5 h-5 text-emerald-600 shrink-0" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Básicos de Despensa Habituales
+                    </h3>
+                    {numAgotados > 0 && (
+                      <span className="text-xs bg-amber-100 text-amber-800 font-bold px-2 py-0.5 rounded-full">
+                        {numAgotados} por comprar
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-xs text-slate-500">
+                    Artículos que se asumen en casa y no se compran cada semana. Marca si algo se ha acabado para añadirlo a la lista.
+                  </p>
                 </div>
               </div>
-            ))}
+              <span className="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg shrink-0">
+                {showDespensa ? 'Ocultar' : 'Revisar despensa'}
+              </span>
+            </button>
+
+            {numAgotadosEnCarro > 0 && (
+              <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                <span className="text-xs text-slate-600">
+                  Tienes {numAgotadosEnCarro} {numAgotadosEnCarro === 1 ? 'básico de despensa marcado' : 'básicos de despensa marcados'} como comprado en el carro.
+                </span>
+                <button
+                  type="button"
+                  onClick={limpiarRepuestosComprados}
+                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors"
+                >
+                  Guardar en despensa los ya comprados ({numAgotadosEnCarro})
+                </button>
+              </div>
+            )}
+
+            {showDespensa && (
+              <div className="mt-4 pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                {articulosDespensa.map((art) => {
+                  const agotado = !!agotadosMap[art.id];
+                  const lidlArt = esLidl
+                    ? precioLidl(
+                        { nombre: art.mercadona?.nombre || art.nombre, nombre_receta: art.nombre, cantidad: 1 },
+                        productosLidl,
+                        preciosUsuario
+                      )
+                    : null;
+                  const precioArt = esLidl ? lidlArt?.unitario : art.mercadona?.precio_unitario;
+                  const formatoArt = esLidl ? lidlArt?.ref?.formato : art.mercadona?.unidad;
+
+                  return (
+                    <div
+                      key={art.id}
+                      className={`text-xs p-3 rounded-xl border flex flex-col justify-between gap-2.5 transition-colors ${
+                        agotado
+                          ? 'border-amber-300 bg-amber-50'
+                          : 'border-slate-100 bg-slate-50'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-800">{art.nombre}</div>
+                          <div className="text-xs text-slate-400">{art.categoria}</div>
+                          {art.nota && <div className="text-xs text-emerald-700 mt-0.5">{art.nota}</div>}
+                          {art.uso_exclusivo && <div className="text-xs text-rose-700 font-medium">{art.uso_exclusivo}</div>}
+                        </div>
+                        <div className="text-right shrink-0">
+                          {precioArt != null ? (
+                            <>
+                              <div className="font-bold text-slate-800">{precioArt.toFixed(2)} €</div>
+                              {formatoArt && <div className="text-xs text-slate-500">{formatoArt}</div>}
+                            </>
+                          ) : (
+                            <span className="text-xs text-slate-400">
+                              {art.mercadona === null ? 'Fuera de súper' : 'Sin precio'}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => toggleAgotado(art.id)}
+                        aria-pressed={agotado}
+                        className={`w-full py-1.5 px-2.5 rounded-lg text-xs font-semibold border transition-colors ${
+                          agotado
+                            ? 'bg-white text-amber-900 border-amber-300 hover:bg-amber-100'
+                            : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                        }`}
+                      >
+                        {agotado ? 'En la lista · Deshacer' : 'Se ha acabado'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        );
+      })()}
     </div>
   );
 }

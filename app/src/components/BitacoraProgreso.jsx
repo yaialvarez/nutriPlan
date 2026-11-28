@@ -6,7 +6,8 @@ import {
   Check, 
   Trash2, 
   Sparkles, 
-  Lock
+  Lock,
+  TrendingUp
 } from 'lucide-react';
 import { encryptWithKey, decryptWithKey } from '../utils/crypto';
 import { BITACORA_KEY as STORAGE_KEY, BITACORA_LEGACY_KEY as LEGACY_STORAGE_KEY } from '../utils/bitacora';
@@ -39,6 +40,448 @@ function pesoReferencia(perfilesData, perfilKey) {
     perfil?.peso_inicial ??
     perfilesData[`peso_${perfilKey}`];
   return Number.isFinite(Number(val)) && Number(val) > 0 ? String(val) : '';
+}
+
+const SVG_WIDTH = 420;
+const SVG_HEIGHT = 170;
+const PAD_LEFT = 48;
+const PAD_RIGHT = 16;
+const PAD_TOP = 14;
+const PAD_BOTTOM = 26;
+const PLOT_W = SVG_WIDTH - PAD_LEFT - PAD_RIGHT;
+const PLOT_H = SVG_HEIGHT - PAD_TOP - PAD_BOTTOM;
+
+const ENERGIA_BADGE_CLASSES = {
+  'Muy Alta': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+  Alta: 'bg-sky-100 text-sky-800 border-sky-200',
+  Media: 'bg-amber-100 text-amber-800 border-amber-200',
+  'Baja / Cansados': 'bg-rose-100 text-rose-800 border-rose-200',
+};
+
+const PERSONA_THEMES = {
+  lord_i: {
+    gradId: 'grad-evolucion-lord-i',
+    strokeHex: '#3b82f6',
+    haloRgba: 'rgba(59, 130, 246, 0.25)',
+    badgeClass: 'bg-blue-100 text-blue-800 border-blue-200',
+    chipClass: 'bg-blue-50 text-blue-800 border-blue-200',
+    valueTextClass: 'text-blue-700',
+  },
+  dona_y: {
+    gradId: 'grad-evolucion-dona-y',
+    strokeHex: '#f43f5e',
+    haloRgba: 'rgba(244, 63, 94, 0.25)',
+    badgeClass: 'bg-rose-100 text-rose-800 border-rose-200',
+    chipClass: 'bg-rose-50 text-rose-800 border-rose-200',
+    valueTextClass: 'text-rose-700',
+  },
+};
+
+function formatFechaCorta(fechaStr) {
+  const parts = String(fechaStr || '').split('-');
+  if (parts.length === 3) {
+    return `${parts[2]}/${parts[1]}`;
+  }
+  return String(fechaStr || '');
+}
+
+function formatDeltaKg(diff) {
+  if (diff == null || !Number.isFinite(diff)) return '—';
+  if (Math.abs(diff) < 0.05) return '0.0 kg';
+  const sign = diff > 0 ? '+' : '\u2212';
+  return `${sign}${Math.abs(diff).toFixed(1)} kg`;
+}
+
+/**
+ * Tarjeta con gráfica SVG nativa de evolución de peso y media móvil de 4 registros.
+ */
+function GraficaPersona({ titulo, enfoque, fieldKey, themeKey, cronologicas, selectedIdx, onSelectIdx }) {
+  const theme = PERSONA_THEMES[themeKey];
+  const ventana = [];
+  const puntos = cronologicas.map((entry, idx) => {
+    const raw = entry?.[fieldKey];
+    const num = raw != null && raw !== '' ? Number(raw) : NaN;
+    const peso = Number.isFinite(num) && num > 0 ? num : null;
+    let mediaMovil = null;
+    if (peso != null) {
+      ventana.push(peso);
+      const ultimos = ventana.slice(-4);
+      mediaMovil = ultimos.reduce((acc, v) => acc + v, 0) / ultimos.length;
+    }
+    return { entry, idx, peso, mediaMovil };
+  });
+
+  const validos = puntos.filter((p) => p.peso != null);
+  const deltaInicio =
+    validos.length >= 2 ? validos[validos.length - 1].peso - validos[0].peso : null;
+  const deltaPrevio =
+    validos.length >= 2 ? validos[validos.length - 1].peso - validos[validos.length - 2].peso : null;
+
+  const totalPts = cronologicas.length;
+  const xAt = (idx) =>
+    totalPts <= 1 ? PAD_LEFT + PLOT_W / 2 : PAD_LEFT + (idx / (totalPts - 1)) * PLOT_W;
+
+  let yMin = 0;
+  let yMax = 2;
+  if (validos.length > 0) {
+    const pesos = validos.map((p) => p.peso);
+    const minP = Math.min(...pesos);
+    const maxP = Math.max(...pesos);
+    yMin = minP - 0.8;
+    yMax = maxP + 0.8;
+    if (yMax - yMin < 2) {
+      const mid = (minP + maxP) / 2;
+      yMin = mid - 1;
+      yMax = mid + 1;
+    }
+  }
+  const ySpan = yMax - yMin || 2;
+  const yAt = (val) => PAD_TOP + ((yMax - val) / ySpan) * PLOT_H;
+
+  const yTicks = [yMax, (yMin + yMax) / 2, yMin];
+  const linePoints = validos.map((p) => `${xAt(p.idx).toFixed(1)},${yAt(p.peso).toFixed(1)}`).join(' ');
+  const maPoints = validos
+    .map((p) => `${xAt(p.idx).toFixed(1)},${yAt(p.mediaMovil).toFixed(1)}`)
+    .join(' ');
+
+  let areaPath = '';
+  if (validos.length >= 2) {
+    const baseBottom = (PAD_TOP + PLOT_H).toFixed(1);
+    const firstX = xAt(validos[0].idx).toFixed(1);
+    const lastX = xAt(validos[validos.length - 1].idx).toFixed(1);
+    const segs = validos
+      .map((p) => `L ${xAt(p.idx).toFixed(1)} ${yAt(p.peso).toFixed(1)}`)
+      .join(' ');
+    areaPath = `M ${firstX} ${baseBottom} ${segs} L ${lastX} ${baseBottom} Z`;
+  }
+
+  const selPunto = puntos[selectedIdx] || puntos[puntos.length - 1];
+  const xFirst = xAt(0);
+  const xLast = xAt(totalPts - 1);
+  const xSel = xAt(selectedIdx);
+  const showSelectedXLabel =
+    selectedIdx > 0 &&
+    selectedIdx < totalPts - 1 &&
+    xSel - xFirst >= 38 &&
+    xLast - xSel >= 38;
+
+  const energiaSel = selPunto?.entry?.energia_gym || '—';
+  const energiaClass =
+    ENERGIA_BADGE_CLASSES[energiaSel] || 'bg-slate-100 text-slate-700 border-slate-200';
+
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col gap-3">
+      {/* Cabecera de gráfica con chips delta */}
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <span
+              className={`inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${theme.badgeClass}`}
+            >
+              {titulo}
+            </span>
+            <span className="text-xs text-slate-500 font-medium">{enfoque}</span>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${theme.chipClass}`}
+            title="Variación acumulada desde el primer registro"
+          >
+            <span className="opacity-75">Δ inicio:</span>
+            <span className="font-bold">{formatDeltaKg(deltaInicio)}</span>
+          </span>
+          <span
+            className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-700 border-slate-200"
+            title="Variación respecto al pesaje anterior"
+          >
+            <span className="opacity-75">Δ previo:</span>
+            <span className="font-bold">{formatDeltaKg(deltaPrevio)}</span>
+          </span>
+        </div>
+      </div>
+
+      {/* Gráfica SVG nativa responsiva */}
+      {validos.length >= 2 ? (
+        <div className="w-full">
+          <svg
+            viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT}`}
+            className="w-full h-auto select-none overflow-visible"
+            role="img"
+            aria-label={`Gráfica de evolución de peso de ${titulo}`}
+          >
+            <defs>
+              <linearGradient id={theme.gradId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor={theme.strokeHex} stopOpacity="0.24" />
+                <stop offset="100%" stopColor={theme.strokeHex} stopOpacity="0.02" />
+              </linearGradient>
+            </defs>
+
+            {/* 3 líneas guía horizontales y etiquetas kg */}
+            {yTicks.map((tick, i) => {
+              const y = yAt(tick);
+              return (
+                <g key={i} className="text-slate-500">
+                  <line
+                    x1={PAD_LEFT}
+                    y1={y}
+                    x2={SVG_WIDTH - PAD_RIGHT}
+                    y2={y}
+                    stroke="#94a3b8"
+                    strokeOpacity="0.25"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x={PAD_LEFT - 6}
+                    y={y}
+                    textAnchor="end"
+                    dominantBaseline="middle"
+                    fontSize="10"
+                    fill="currentColor"
+                    className="font-mono"
+                  >
+                    {tick.toFixed(1)} kg
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* Área rellena sutil */}
+            {areaPath && <path d={areaPath} fill={`url(#${theme.gradId})`} />}
+
+            {/* Línea guía vertical para el punto seleccionado */}
+            {selPunto?.peso != null && (
+              <line
+                x1={xSel}
+                y1={PAD_TOP}
+                x2={xSel}
+                y2={PAD_TOP + PLOT_H}
+                stroke="#94a3b8"
+                strokeOpacity="0.4"
+                strokeDasharray="3 3"
+                strokeWidth="1"
+              />
+            )}
+
+            {/* Media móvil (4 sem.) discontinua */}
+            <polyline
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeDasharray="4 3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={maPoints}
+              className="text-slate-500"
+            />
+
+            {/* Peso semanal línea sólida */}
+            <polyline
+              fill="none"
+              stroke={theme.strokeHex}
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              points={linePoints}
+            />
+
+            {/* Etiquetas de fecha corta en eje X (primera, seleccionada y última) */}
+            <g className="text-slate-500">
+              <text
+                x={xFirst}
+                y={SVG_HEIGHT - 6}
+                textAnchor="start"
+                fontSize="10"
+                fill="currentColor"
+                className="font-mono"
+              >
+                {formatFechaCorta(cronologicas[0]?.fecha)}
+              </text>
+              {showSelectedXLabel && (
+                <text
+                  x={xSel}
+                  y={SVG_HEIGHT - 6}
+                  textAnchor="middle"
+                  fontSize="10"
+                  fontWeight="700"
+                  fill={theme.strokeHex}
+                  className="font-mono"
+                >
+                  {formatFechaCorta(cronologicas[selectedIdx]?.fecha)}
+                </text>
+              )}
+              <text
+                x={xLast}
+                y={SVG_HEIGHT - 6}
+                textAnchor="end"
+                fontSize="10"
+                fill="currentColor"
+                className="font-mono"
+              >
+                {formatFechaCorta(cronologicas[totalPts - 1]?.fecha)}
+              </text>
+            </g>
+
+            {/* Puntos interactivos */}
+            {validos.map((p) => {
+              const cx = xAt(p.idx);
+              const cy = yAt(p.peso);
+              const isSelected = p.idx === selectedIdx;
+              return (
+                <g
+                  key={p.entry.id ?? p.idx}
+                  className="cursor-pointer outline-none"
+                  tabIndex={0}
+                  role="button"
+                  aria-label={`${p.entry.semana} (${p.entry.fecha}): ${p.peso.toFixed(1)} kg`}
+                  onClick={() => onSelectIdx(p.idx)}
+                  onMouseEnter={() => onSelectIdx(p.idx)}
+                  onFocus={() => onSelectIdx(p.idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onSelectIdx(p.idx);
+                    }
+                  }}
+                >
+                  <circle cx={cx} cy={cy} r="12" fill="transparent" />
+                  {isSelected && <circle cx={cx} cy={cy} r="7.5" fill={theme.haloRgba} />}
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={isSelected ? 4.4 : 3.1}
+                    fill={theme.strokeHex}
+                    stroke="#ffffff"
+                    strokeWidth={isSelected ? 1.8 : 1.2}
+                  />
+                </g>
+              );
+            })}
+          </svg>
+
+          {/* Leyenda discreta */}
+          <div className="flex items-center justify-end gap-4 text-[11px] text-slate-500 mt-1 px-1">
+            <span className="inline-flex items-center gap-1.5">
+              <span
+                className="inline-block w-4 h-0.5 rounded-full"
+                style={{ backgroundColor: theme.strokeHex }}
+              />
+              Peso semanal
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <svg width="18" height="4" aria-hidden="true" className="text-slate-500">
+                <line
+                  x1="0"
+                  y1="2"
+                  x2="18"
+                  y2="2"
+                  stroke="currentColor"
+                  strokeWidth="1.75"
+                  strokeDasharray="4 3"
+                />
+              </svg>
+              Media móvil (4 sem.)
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-xl bg-slate-50 border border-slate-200 px-4 py-6 text-center text-xs text-slate-500">
+          Se necesitan al menos 2 pesajes válidos para trazar la curva de {titulo}.
+        </div>
+      )}
+
+      {/* Barra de detalle del punto seleccionado */}
+      {selPunto && (
+        <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-bold text-slate-800">{selPunto.entry.semana}</span>
+            <span className="text-slate-400">·</span>
+            <span className="font-mono text-slate-500">{selPunto.entry.fecha}</span>
+          </div>
+
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className="text-slate-600">
+              <strong className="text-slate-800">Peso:</strong>{' '}
+              <span className={`font-bold ${theme.valueTextClass}`}>
+                {selPunto.peso != null ? `${selPunto.peso.toFixed(1)} kg` : '—'}
+              </span>
+            </span>
+            <span className="text-slate-600">
+              <strong className="text-slate-800">Media 4 sem:</strong>{' '}
+              <span className="font-semibold text-slate-700">
+                {selPunto.mediaMovil != null ? `${selPunto.mediaMovil.toFixed(1)} kg` : '—'}
+              </span>
+            </span>
+            <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full border ${energiaClass}`}>
+              Gym: {energiaSel}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Panel interactivo de evolución biométrica sincronizado entre Lord.I y Doña.Y.
+ */
+function PanelEvolucion({ entries }) {
+  const cronologicas = [...entries].reverse();
+  const [selectedIdx, setSelectedIdx] = useState(() => Math.max(0, cronologicas.length - 1));
+  const prevLenRef = useRef(cronologicas.length);
+
+  useEffect(() => {
+    if (cronologicas.length !== prevLenRef.current) {
+      prevLenRef.current = cronologicas.length;
+      setSelectedIdx(Math.max(0, cronologicas.length - 1));
+    }
+  }, [cronologicas.length]);
+
+  if (entries.length === 0) {
+    return null;
+  }
+
+  if (entries.length === 1) {
+    return (
+      <div className="bg-white rounded-2xl border border-slate-200 px-5 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 shrink-0">
+            <TrendingUp className="w-4 h-4" />
+          </span>
+          <div className="text-xs sm:text-sm text-slate-700">
+            <span className="font-bold text-slate-900">Punto base registrado ({entries[0].fecha}).</span>{' '}
+            Al añadir el segundo pesaje dominical se activarán las curvas de tendencia y la media móvil de 4 semanas.
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const safeSelectedIdx = Math.min(Math.max(0, selectedIdx), cronologicas.length - 1);
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <GraficaPersona
+        titulo="Lord.I"
+        enfoque="Recomposición"
+        fieldKey="peso_lord_i"
+        themeKey="lord_i"
+        cronologicas={cronologicas}
+        selectedIdx={safeSelectedIdx}
+        onSelectIdx={setSelectedIdx}
+      />
+      <GraficaPersona
+        titulo="Doña.Y"
+        enfoque="Superávit y Masa Magra"
+        fieldKey="peso_dona_y"
+        themeKey="dona_y"
+        cronologicas={cronologicas}
+        selectedIdx={safeSelectedIdx}
+        onSelectIdx={setSelectedIdx}
+      />
+    </div>
+  );
 }
 
 export default function BitacoraProgreso({ cryptoKey, perfilesData }) {
@@ -259,6 +702,9 @@ export default function BitacoraProgreso({ cryptoKey, perfilesData }) {
           </div>
         </div>
       </div>
+
+      {/* Gráficas de Evolución y Tendencia */}
+      <PanelEvolucion entries={entries} />
 
       {/* Barra de Acciones de Bitácora */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
