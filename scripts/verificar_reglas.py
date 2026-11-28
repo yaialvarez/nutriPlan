@@ -17,6 +17,41 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # NUTRIPLAN_DATA_DIR permite validar una semana guardada en otra carpeta (scripts/semanas.py)
 DATA_DIR = os.environ.get("NUTRIPLAN_DATA_DIR") or os.path.join(BASE_DIR, "data")
 
+MARISCO_PATTERN = (
+    r"\b(gambas?|langostinos?|mejillones?|almejas?|mariscos?|bogavantes?|langostas?|"
+    r"cigalas?|berberechos?|vieiras?|navajas?|ostras?|cangrejos?|centollos?|necoras?|"
+    r"nécoras?|percebes?|pulpos?|calamares?|calamar|sepias?|chipirones?|gulas?|surimis?)\b"
+)
+MARISCO_RE = re.compile(MARISCO_PATTERN, re.IGNORECASE)
+MARISCO_NEGATIVO_RE = re.compile(
+    r"\b(?:sin|cero|libre\s+de)\s+" + MARISCO_PATTERN + r"(?:\s*(?:,|ni|y|o)\s*" + MARISCO_PATTERN + r")*",
+    re.IGNORECASE,
+)
+
+CRUCIFERAS_RE = re.compile(
+    r"\b(brócoli|brocoli|coliflor|repollo|col|lombarda|kale|romanesco)\b",
+    re.IGNORECASE,
+)
+CRUDO_RE = re.compile(r"\bcrud[oa]s?\b", re.IGNORECASE)
+CRUDO_NEGATIVO_RE = re.compile(r"\b(?:nunca|no|sin)\b[^.;\n]*?\bcrud[oa]s?\b", re.IGNORECASE)
+
+
+def _marisco_prohibido(texto):
+    """Devuelve el término de marisco prohibido si aparece fuera de menciones negativas explícitas."""
+    if not texto:
+        return None
+    limpio = MARISCO_NEGATIVO_RE.sub("", texto)
+    m = MARISCO_RE.search(limpio)
+    return m.group(0) if m else None
+
+
+def _crucifera_cruda(texto):
+    """Devuelve True si el texto combina una crucífera/bociógeno con estado crudo no negado."""
+    if not texto or not CRUCIFERAS_RE.search(texto):
+        return False
+    limpio = CRUDO_NEGATIVO_RE.sub("", texto)
+    return bool(CRUDO_RE.search(limpio))
+
 def check_medical_and_dietary_rules():
     print("=== INICIANDO AUDITORIA DE REGLAS MÉDICAS Y DIETÉTICAS ===")
     errors = []
@@ -69,13 +104,18 @@ def check_medical_and_dietary_rules():
     for r in recetas:
         rid = r.get("id")
         for ing in r.get("ingredientes", []):
-            item_nom = ing.get("item", "").lower()
+            item_raw = ing.get("item", "")
+            item_nom = item_raw.lower()
             # Distinguir 'aceite de oliva' de 'aceitunas / olivas'
             for p in prohibidos_ingredientes:
                 if p == "picante" and ("cero picante" in item_nom or "sin picante" in item_nom or "no picante" in item_nom):
                     continue
                 if p in item_nom:
                     errors.append(f"Violación en receta '{rid}': ingrediente prohibido '{item_nom}'")
+            if _marisco_prohibido(item_raw):
+                errors.append(f"Violación en receta '{rid}': marisco prohibido para Doña.Y en ingredientes '{item_nom}'")
+            if _crucifera_cruda(item_raw):
+                errors.append(f"Violación médica en receta '{rid}': crucífera/bociógeno crudo en ingredientes '{item_nom}'")
             if "cebolla fresca" in item_nom and "pochada" not in item_nom and "cocinada" not in item_nom:
                 errors.append(f"Violación en receta '{rid}': cebolla no cocinada en ingredientes '{item_nom}'")
 
@@ -105,6 +145,8 @@ def check_medical_and_dietary_rules():
             dona_y_str = json.dumps(dona_y_det, ensure_ascii=False).lower()
             if "coles de bruselas" in dona_y_str:
                 errors.append(f"Violación en {dia_nom} ({toma_tipo}): coles de bruselas para Doña.Y")
+            if _marisco_prohibido(toma.get("nombre", "")) or _marisco_prohibido(dona_y_str):
+                errors.append(f"Violación en {dia_nom} ({toma_tipo}): marisco prohibido para Doña.Y")
 
     # 4. Auditar Lista de la Compra
     compra = data.get("lista_compra.json", {})
@@ -153,6 +195,10 @@ def check_medical_and_dietary_rules():
             # Aceitunas check (exceptuando aceite de oliva)
             if ("aceituna" in it_nom or "oliva" in it_nom) and "aceite" not in it_nom:
                 errors.append(f"Violación en lista de la compra: aceitunas detectadas '{it_nom}'")
+
+            # Marisco prohibido para Doña.Y
+            if _marisco_prohibido(it.get("nombre", "")) or _marisco_prohibido(it.get("nombre_receta", "")):
+                errors.append(f"Violación en lista de la compra: marisco prohibido para Doña.Y detectado '{it_nom}'")
 
         if round(calc_pas_sub, 2) != round(pas_subtotal, 2):
             errors.append(f"Discrepancia de suma en pasillo '{pas.get('nombre_pasillo')}': suma={calc_pas_sub:.2f} != subtotal={pas_subtotal:.2f}")

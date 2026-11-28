@@ -25,11 +25,20 @@ const INTERVALO_MS = 30000;
 function leerDoc() {
   try {
     const raw = localStorage.getItem(DOC_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        return {
+          semana: parsed.semana ?? null,
+          campos: parsed.campos || {},
+          globales: parsed.globales || {},
+        };
+      }
+    }
   } catch {
     // copia corrupta: se empieza de cero
   }
-  return { semana: null, campos: {} };
+  return { semana: null, campos: {}, globales: {} };
 }
 
 let doc = leerDoc();
@@ -45,10 +54,10 @@ function guardarDoc() {
   }
 }
 
-/** Empieza un documento vacío al publicarse un menú nuevo. */
+/** Empieza un documento nuevo de semana al publicarse un menú, conservando los campos globales. */
 function alinearSemana(semana) {
   if (doc.semana !== semana) {
-    doc = { semana, campos: {} };
+    doc = { semana, campos: {}, globales: doc.globales || {} };
     guardarDoc();
   }
 }
@@ -70,15 +79,10 @@ function materializar(campo) {
   return Object.fromEntries(vivos.map(([k, x]) => [k, x.v]));
 }
 
-/**
- * Anota con la hora actual lo que ha cambiado en un campo desde la última vez.
- * Si el estado ya coincide con el documento (p. ej. porque llega de otro móvil) no anota nada.
- */
-export function anotarLocal(nombre, semana, estado) {
-  if (!semana) return;
-  alinearSemana(semana);
+/** Anota en `mapa[nombre]` los cambios respecto a su estado materializado actual. */
+function anotarEnMapa(mapa, nombre, estado) {
   const lista = Array.isArray(estado);
-  const campo = doc.campos[nombre] || { lista, e: {} };
+  const campo = mapa[nombre] || { lista, e: {} };
   const antes = materializar(campo);
   const ahora = porClave(estado);
   const previo = porClave(antes);
@@ -90,9 +94,30 @@ export function anotarLocal(nombre, semana, estado) {
       cambiado = true;
     }
   }
-  if (!cambiado) return;
+  if (!cambiado) return false;
   campo.lista = lista;
-  doc.campos[nombre] = campo;
+  mapa[nombre] = campo;
+  return true;
+}
+
+/**
+ * Anota con la hora actual lo que ha cambiado en un campo desde la última vez.
+ * Si el estado ya coincide con el documento (p. ej. porque llega de otro móvil) no anota nada.
+ */
+export function anotarLocal(nombre, semana, estado) {
+  if (!semana) return;
+  alinearSemana(semana);
+  if (!anotarEnMapa(doc.campos, nombre, estado)) return;
+  guardarDoc();
+  programarSubida();
+}
+
+/**
+ * Anota un campo global persistente entre semanas (p. ej. la bitácora).
+ */
+export function anotarGlobal(nombre, estado) {
+  if (!doc.globales) doc.globales = {};
+  if (!anotarEnMapa(doc.globales, nombre, estado)) return;
   guardarDoc();
   programarSubida();
 }
@@ -105,15 +130,26 @@ export function escuchar(nombre, setEstado) {
   };
 }
 
-/**
- * Junta una copia remota con la local. Devuelve true si la local ha cambiado.
- * Una copia de otra semana se ignora.
- */
-function fusionar(remoto) {
-  if (!remoto?.campos || !doc.semana || remoto.semana !== doc.semana) return false;
+/** Registra un oyente para un campo global persistente entre semanas. */
+export function escucharGlobal(nombre, setEstado) {
+  const claveOyente = `global:${nombre}`;
+  oyentes.set(claveOyente, setEstado);
+  return () => {
+    if (oyentes.get(claveOyente) === setEstado) oyentes.delete(claveOyente);
+  };
+}
+
+/** Lee el estado materializado de un campo global, o null si aún no existe. */
+export function leerGlobal(nombre) {
+  if (!doc.globales?.[nombre]) return null;
+  return materializar(doc.globales[nombre]);
+}
+
+function fusionarMapa(mapaLocal, mapaRemoto, alCambiar) {
+  if (!mapaRemoto || typeof mapaRemoto !== 'object') return false;
   let cambiado = false;
-  for (const [nombre, campoR] of Object.entries(remoto.campos)) {
-    const campo = doc.campos[nombre] || { lista: !!campoR.lista, e: {} };
+  for (const [nombre, campoR] of Object.entries(mapaRemoto)) {
+    const campo = mapaLocal[nombre] || { lista: !!campoR.lista, e: {} };
     let tocado = false;
     for (const [k, x] of Object.entries(campoR.e || {})) {
       if (!campo.e[k] || x.t > campo.e[k].t) {
@@ -122,31 +158,72 @@ function fusionar(remoto) {
       }
     }
     if (!tocado) continue;
-    doc.campos[nombre] = campo;
+    mapaLocal[nombre] = campo;
     cambiado = true;
-    const valor = materializar(campo);
-    // Se escribe también la copia del hook, por si su pestaña no está abierta ahora
-    try {
-      localStorage.setItem(`nutriplan_${nombre}_${doc.semana}`, JSON.stringify(valor));
-    } catch {
-      // sin almacenamiento local
-    }
-    oyentes.get(nombre)?.(valor);
+    alCambiar(nombre, materializar(campo));
   }
+  return cambiado;
+}
+
+/**
+ * Junta una copia remota con la local. Devuelve true si la local ha cambiado.
+ * Los campos globales se fusionan siempre; los campos semanales solo si coinciden en semana.
+ */
+function fusionar(remoto) {
+  if (!remoto) return false;
+  let cambiado = false;
+
+  if (remoto.globales) {
+    if (!doc.globales) doc.globales = {};
+    const cambioGlobales = fusionarMapa(doc.globales, remoto.globales, (nombre, valor) => {
+      if (nombre === 'bitacora' && clave) {
+        encryptWithKey(valor, clave)
+          .then((enc) => {
+            try {
+              localStorage.setItem('menuia_bitacora_entries_secure', JSON.stringify(enc));
+            } catch {
+              // sin almacenamiento local
+            }
+          })
+          .catch(() => {});
+      }
+      oyentes.get(`global:${nombre}`)?.(valor);
+    });
+    if (cambioGlobales) cambiado = true;
+  }
+
+  if (remoto.campos && doc.semana && remoto.semana === doc.semana) {
+    const cambioCampos = fusionarMapa(doc.campos, remoto.campos, (nombre, valor) => {
+      // Se escribe también la copia del hook, por si su pestaña no está abierta ahora
+      try {
+        localStorage.setItem(`nutriplan_${nombre}_${doc.semana}`, JSON.stringify(valor));
+      } catch {
+        // sin almacenamiento local
+      }
+      oyentes.get(nombre)?.(valor);
+    });
+    if (cambioCampos) cambiado = true;
+  }
+
   if (cambiado) guardarDoc();
   return cambiado;
 }
 
-/** true si la copia remota no tiene ya todo lo que hay en la local. */
-function faltaEnRemoto(remoto) {
-  if (!doc.semana) return false;
-  if (!remoto || remoto.semana !== doc.semana) return !remoto || !remoto.semana || remoto.semana < doc.semana;
-  return Object.entries(doc.campos).some(([nombre, campo]) =>
-    Object.entries(campo.e).some(([k, x]) => {
-      const r = remoto.campos?.[nombre]?.e?.[k];
+function faltaMapaEnRemoto(mapaLocal, mapaRemoto) {
+  return Object.entries(mapaLocal || {}).some(([nombre, campo]) =>
+    Object.entries(campo.e || {}).some(([k, x]) => {
+      const r = mapaRemoto?.[nombre]?.e?.[k];
       return !r || r.t < x.t;
     })
   );
+}
+
+/** true si la copia remota no tiene ya todo lo que hay en la local. */
+function faltaEnRemoto(remoto) {
+  if (faltaMapaEnRemoto(doc.globales, remoto?.globales)) return true;
+  if (!doc.semana) return false;
+  if (!remoto || remoto.semana !== doc.semana) return !remoto || !remoto.semana || remoto.semana < doc.semana;
+  return faltaMapaEnRemoto(doc.campos, remoto.campos);
 }
 
 // --- Estado para la interfaz -----------------------------------------------
@@ -265,6 +342,7 @@ async function guardarConfig() {
 
 /** Arranca la sincronización al desbloquear, si este móvil ya tiene token. */
 export async function iniciarSync(cryptoKey, semana) {
+  doc = leerDoc();
   clave = cryptoKey;
   if (semana) alinearSemana(semana);
   try {
@@ -282,6 +360,7 @@ export function detenerSync() {
   pararCiclo();
   clave = null;
   config = null;
+  doc = { semana: null, campos: {}, globales: {} };
   avisar({ conectado: false, ultima: null, error: null });
 }
 
@@ -356,11 +435,14 @@ export async function aplicarEnlace() {
     let bytes = deBase64Url(m[2]);
     if (m[1] === 'z') bytes = await transformar(bytes, DecompressionStream);
     const contenido = await decryptWithKey(JSON.parse(new TextDecoder().decode(bytes)), clave);
+    const aplicado = fusionar(contenido.doc);
     let texto;
     if (contenido.doc?.semana && contenido.doc.semana !== doc.semana) {
-      texto = 'Los cambios del enlace son de otra semana del menú, así que no se han aplicado.';
+      texto = aplicado
+        ? 'Cambios de bitácora aplicados (los del menú eran de otra semana).'
+        : 'Los cambios del enlace son de otra semana del menú, así que no se han aplicado.';
     } else {
-      texto = fusionar(contenido.doc) ? 'Cambios del otro móvil aplicados.' : 'Ya tenías todos los cambios del enlace.';
+      texto = aplicado ? 'Cambios del otro móvil aplicados.' : 'Ya tenías todos los cambios del enlace.';
     }
     if (contenido.config?.token && !config) {
       config = contenido.config;

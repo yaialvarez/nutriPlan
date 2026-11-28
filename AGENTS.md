@@ -76,28 +76,32 @@ nutriPlan/
 ### Capa de Scripts (`scripts/`)
 - `py.js`: wrapper multiplataforma (Windows/Linux/macOS) para lanzar Python 3 con `PYTHONUTF8=1`.
 - `mercadona_api.py`: descarga y búsqueda en `tienda.mercadona.es/api` (`sync` / `search`). GitHub Actions no accede en vivo a esa API, por lo que usa `data/catalogo/mercadona.json`.
-- `generar_lista_compra.py`: resuelve `compra_semana.json` contra el catálogo y genera `data/lista_compra.json` ordenado por pasillos.
-- `compra_recetas.py`: traduce cada receta de `recetario.json` a `data/compra_recetas.json` para que la web recalcule envases al cambiar platos (`--comprobar` valida que esté al día).
+- `generar_lista_compra.py`: resuelve `compra_semana.json` contra el catálogo (excluyendo prohibidos y marisco en fallback) y genera `data/lista_compra.json` ordenado por pasillos.
+- `compra_recetas.py`: traduce cada receta de `recetario.json` a `data/compra_recetas.json` para que la web recalcule envases al cambiar platos (`--comprobar` valida que esté al día; actualmente 108/108 recetas cubiertas).
 - `equilibrio_semanal.py`: evalúa las reglas de `data/reglas_semana.json`.
-- `verificar_reglas.py`: auditoría médica, matemática de ticket, fechas y equilibrio (admite `NUTRIPLAN_DATA_DIR`).
+- `verificar_reglas.py`: auditoría médica (prohibiciones, marisco, crucíferas crudas, proteína renal), matemática de ticket, fechas y equilibrio (admite `NUTRIPLAN_DATA_DIR`).
 - `planificar_semana.py`: heurística *hill-climbing* que elige 13 tomas respetando historial, coste, equilibrio y batch cooking; genera menú, compra y lista.
 - `semanas.py`: archiva la semana saliente y activa (o genera con `--generar`) la correspondiente a la fecha (`Europe/Madrid`).
-- `password.js`, `encrypt_perfiles.js`, `build_bundle.js`: cifrado PBKDF2-SHA256 (100.000 iteraciones) + AES-GCM 256. `build_bundle.js` genera `app/src/data/bundle.json` (ignorado en Git).
+- `password.js`, `encrypt_perfiles.js`, `build_bundle.js`: cifrado PBKDF2-SHA256 (600.000 iteraciones en nuevos cifrados; retrocompatible con `iterations || 100000` en existentes) + AES-GCM 256. `build_bundle.js` genera `app/src/data/bundle.json` (ignorado en Git).
 - `audit_bundle.py`: auditoría forense anti-fugas sobre `app/dist/`.
-- `test_paridad.mjs`: verifica paridad exacta entre Python (`equilibrio_semanal.py` / `Compra`) y JS (`equilibrio.js` / `compra.js`).
+- `test_paridad.mjs`: verifica paridad exacta entre Python (`equilibrio_semanal.py` / `Compra`) y JS (`equilibrio.js` / `compra.js`), cobertura 100 % de `compra_recetas.json` y persistencia de `globales` en `sync.js`.
 
-### Capa Frontend PWA (`app/src/`)
-- **Arranque y bloqueo (`App.jsx`, `LockScreen.jsx`, `utils/crypto.js`):** carga `src/data/bundle.json`; no monta ningún dato en el DOM hasta desbloquear. La `CryptoKey` derivada (no exportable) se guarda en `IndexedDB` (`portal_privado`).
+### Capa Frontend PWA (`app/src/` y `app/public/`)
+- **Arranque, CSP y bloqueo (`App.jsx`, `LockScreen.jsx`, `utils/crypto.js`, `vite.config.js`, `public/theme.js`):**
+  - `src/data/bundle.json` se carga en chunk diferido con precarga en segundo plano; pestañas secundarias y modales usan `React.lazy`.
+  - No se monta ningún dato en el DOM hasta desbloquear. La `CryptoKey` derivada (no exportable) se guarda en `IndexedDB` (`portal_privado`).
+  - Al bloquear (`handleLock`), `guardarBovedaBloqueo(key)` cifra en `nutriplan_boveda` las claves de estado en `localStorage` y las limpia en claro; al desbloquear, `restaurarBovedaBloqueo(key)` las restaura.
+  - En producción (`vite build`), `vite.config.js` inyecta `<meta http-equiv="Content-Security-Policy">` estricta sin `'unsafe-inline'` en `script-src` (el tema inicial se carga desde `public/theme.js`).
 - **Pestañas principales:**
   1. `CalendarioSemanal.jsx` + `CambiarPlatoModal.jsx` (evaluación de equilibrio en vivo con `utils/equilibrio.js`, soporte «comemos fuera» `FUERA = '__fuera__'`).
   2. `GuiaBatchCooking.jsx` + `PromptBatchModal.jsx` (pasos con progreso persistido, Screen Wake Lock y detección de desfase con generador de prompt `utils/promptBatch.js`).
   3. `ListaCompra.jsx` (recálculo de envases en vivo con `utils/compra.js`, modo Mercadona/LIDL con precios editables en localStorage, «Ya lo tengo», extras, despensa).
   4. `Recetario.jsx` + `FichaRecetaModal.jsx` (buscador y filtros combinables).
-  5. `BitacoraProgreso.jsx` (entradas de peso/gym cifradas en `localStorage` con `CryptoKey`).
+  5. `BitacoraProgreso.jsx` (sin pesos hardcoded en código fuente; entradas de peso/gym cifradas en `localStorage` con `CryptoKey` y sincronizadas vía `globales` en `sync.js`).
 - **Estado y sincronización (`utils/semana.js`, `utils/sync.js`, `SincronizarModal.jsx`):**
   - `useEstadoSemanal(nombre, semana, inicial)` liga el estado en `localStorage` a la clave de semana y limpia semanas viejas.
-  - `sync.js` implementa un CRDT *Last-Write-Wins* por clave (`{ v, t }`) sincronizado cada 30 s vía GitHub Gist secreto cifrado (token con scope `gist` guardado cifrado en `localStorage`) o enlaces `#sync=...` comprimidos con `deflate-raw`.
-- **Offline y tema:** Service Worker en `app/public/sw.js` (`network-first` en HTML, `cache-first` en assets); modo oscuro mediante clase `.dark` en `<html>` y overrides en `app/src/index.css`.
+  - `sync.js` implementa un CRDT *Last-Write-Wins* por clave (`{ v, t }`) con `campos` (ligados a la semana) y `globales` (persistentes entre semanas, p. ej. `bitacora`), sincronizado cada 30 s vía GitHub Gist secreto cifrado (token con scope `gist` guardado cifrado en `localStorage`) o enlaces `#sync=...` comprimidos con `deflate-raw`.
+- **Offline y tema:** Service Worker en `app/public/sw.js` (`portal-v3`, `network-first` en HTML, `cache-first` en assets propios y caché separada `IMG_CACHE` acotada a 80 imágenes externas FIFO); modo oscuro mediante clase `.dark` en `<html>` y overrides en `app/src/index.css`.
 
 ### Capa CI/CD (`.github/workflows/`)
 - `comprobar.yml` (PR a `main`): `verificar_reglas.py`, `semanas.py comprobar`, `planificar_semana.py --prueba`, `compra_recetas.py --comprobar`, `test_paridad.mjs`, `oxlint`, `vite build` (sin secreto) y `audit_bundle.py`.

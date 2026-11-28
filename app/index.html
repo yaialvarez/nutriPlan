@@ -13,15 +13,7 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Portal" />
-    <script>
-      // Aplica el tema antes de pintar para evitar un destello claro en modo oscuro
-      try {
-        var t = localStorage.getItem('nutriplan_tema') || 'auto';
-        if (t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) {}
-    </script>
+    <script src="./theme.js"></script>
     <title>Portal Privado</title>
   </head>
   <body class="bg-slate-50 text-slate-900 min-h-screen">

@@ -226,6 +226,54 @@ for (const [prodId, deltaPy] of deltaPyPorId.entries()) {
   }
 }
 
+// 4. Cobertura total de compra_recetas.json (todas las recetas del recetario cubiertas sin sin_producto)
+for (const r of recetario) {
+  const entry = compraRecetas.recetas?.[r.id];
+  assert.ok(entry, `Falta receta '${r.id}' en data/compra_recetas.json`);
+  assert.deepStrictEqual(
+    entry.sin_producto,
+    [],
+    `La receta '${r.id}' tiene ingredientes sin producto en compra_recetas.json: ${JSON.stringify(entry.sin_producto)}`
+  );
+}
+
+// 5. Persistencia de campos globales (bitácora) en sync.js al cambiar de semana
+const storeMock = new Map();
+if (typeof globalThis.localStorage === 'undefined' || !globalThis.localStorage?.getItem) {
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: (k) => (storeMock.has(k) ? storeMock.get(k) : null),
+      setItem: (k, v) => storeMock.set(k, String(v)),
+      removeItem: (k) => storeMock.delete(k),
+      clear: () => storeMock.clear(),
+      key: (i) => Array.from(storeMock.keys())[i] ?? null,
+      get length() {
+        return storeMock.size;
+      },
+    },
+  });
+}
+if (typeof globalThis.document === 'undefined') {
+  globalThis.document = { addEventListener: () => {}, removeEventListener: () => {}, visibilityState: 'visible' };
+}
+if (typeof globalThis.window === 'undefined') {
+  globalThis.window = { addEventListener: () => {}, removeEventListener: () => {} };
+}
+const { anotarGlobal, leerGlobal, iniciarSync, detenerSync } = await import('../app/src/utils/sync.js');
+detenerSync();
+await iniciarSync(null, '2026-11-28');
+const entradaPrueba = [{ id: 101, fecha: '2026-11-28', semana: 'Semana Test', notas: 'OK' }];
+anotarGlobal('bitacora', entradaPrueba);
+detenerSync();
+await iniciarSync(null, '2026-12-05');
+assert.deepStrictEqual(
+  leerGlobal('bitacora'),
+  entradaPrueba,
+  'sync.js perdió los campos globales (bitácora) al cambiar de semana'
+);
+detenerSync();
+
 console.log(
-  `[OK] Paridad Python <-> JS verificada: ${recetario.length} recetas, ${pyOut.resultados.length} escenarios semanales y deltas de compra.`
+  `[OK] Paridad Python <-> JS verificada: ${recetario.length} recetas (0 sin producto), ${pyOut.resultados.length} escenarios semanales, deltas de compra y sync global.`
 );

@@ -10,18 +10,9 @@ import {
 } from 'lucide-react';
 import { encryptWithKey, decryptWithKey } from '../utils/crypto';
 import { BITACORA_KEY as STORAGE_KEY, BITACORA_LEGACY_KEY as LEGACY_STORAGE_KEY } from '../utils/bitacora';
+import { anotarGlobal, escucharGlobal, leerGlobal } from '../utils/sync';
 
-const INITIAL_ENTRIES = [
-  {
-    id: 1,
-    fecha: '2026-09-14',
-    semana: 'Semana 1 (Punto de partida)',
-    peso_lord_i: 80.0,
-    peso_dona_y: 50.0,
-    energia_gym: 'Alta',
-    notas: 'Inicio del plan. Pauta médica estricta aplicada (sin batidos para Lord.I, verduras cocinadas para Doña.Y). Batch cooking del domingo ejecutado con éxito.'
-  }
-];
+const INITIAL_ENTRIES = [];
 
 // Fecha de hoy en hora local (toISOString usa UTC y de madrugada daría el día anterior)
 const fechaLocalHoy = () => {
@@ -29,7 +20,28 @@ const fechaLocalHoy = () => {
   return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
 };
 
-export default function BitacoraProgreso({ cryptoKey }) {
+function ordenarEntradas(lista) {
+  return [...lista].sort((a, b) => {
+    const fa = String(a?.fecha || '');
+    const fb = String(b?.fecha || '');
+    if (fb !== fa) return fb < fa ? -1 : 1;
+    return Number(b?.id || 0) - Number(a?.id || 0);
+  });
+}
+
+function pesoReferencia(perfilesData, perfilKey) {
+  if (!perfilesData || typeof perfilesData !== 'object') return '';
+  const perfil = perfilesData[perfilKey] ?? perfilesData.perfiles?.[perfilKey];
+  const val =
+    perfil?.peso_kg ??
+    perfil?.peso ??
+    perfil?.peso_actual ??
+    perfil?.peso_inicial ??
+    perfilesData[`peso_${perfilKey}`];
+  return Number.isFinite(Number(val)) && Number(val) > 0 ? String(val) : '';
+}
+
+export default function BitacoraProgreso({ cryptoKey, perfilesData }) {
   const [entries, setEntries] = useState(INITIAL_ENTRIES);
   const [copied, setCopied] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -38,64 +50,86 @@ export default function BitacoraProgreso({ cryptoKey }) {
   // Campos formulario
   const [fecha, setFecha] = useState(fechaLocalHoy);
   const [semanaNombre, setSemanaNombre] = useState(`Semana ${entries.length + 1}`);
-  const [pesoLordI, setPesoLordI] = useState('80.0');
-  const [pesoDonaY, setPesoDonaY] = useState('50.0');
+  const [pesoLordI, setPesoLordI] = useState(() => pesoReferencia(perfilesData, 'lord_i'));
+  const [pesoDonaY, setPesoDonaY] = useState(() => pesoReferencia(perfilesData, 'dona_y'));
   const [energiaGym, setEnergiaGym] = useState('Alta');
   const [notas, setNotas] = useState('');
 
-  // Carga inicial y descifrado de bitácora
+  // Carga inicial, descifrado y fusión con la copia sincronizada
   useEffect(() => {
     async function loadEntries() {
+      let localEntries = [];
       const savedSecure = localStorage.getItem(STORAGE_KEY);
-      if (savedSecure && cryptoKey) {
+      if (savedSecure) {
+        if (!cryptoKey) return;
         try {
           const parsedSecure = JSON.parse(savedSecure);
           if (parsedSecure.ciphertext && !parsedSecure.salt) {
             const decrypted = await decryptWithKey(parsedSecure, cryptoKey);
             if (Array.isArray(decrypted)) {
-              setEntries(decrypted);
-              isLoadedRef.current = true;
+              localEntries = decrypted;
+            } else {
               return;
             }
+          } else {
+            return;
           }
         } catch (e) {
           console.error('Error descifrando bitácora:', e);
+          // Hay datos guardados que no se pueden abrir: no sobrescribirlos
+          return;
         }
-        // Hay datos guardados que no se pueden abrir: no sobrescribirlos
-        return;
+      } else {
+        // Fallback a almacenamiento legacy si existía
+        try {
+          const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacy) {
+            const parsed = JSON.parse(legacy);
+            if (Array.isArray(parsed)) {
+              localEntries = parsed.map(item => ({
+                ...item,
+                peso_lord_i: item.peso_lord_i ?? null,
+                peso_dona_y: item.peso_dona_y ?? null
+              }));
+            }
+          }
+        } catch {
+          // almacenamiento legacy ilegible
+        }
       }
 
-      // Fallback a almacenamiento legacy si existía
-      try {
-        const legacy = localStorage.getItem(LEGACY_STORAGE_KEY);
-        if (legacy) {
-          const parsed = JSON.parse(legacy);
-          if (Array.isArray(parsed)) {
-            // Normalizar a lord_i y dona_y
-            const normalized = parsed.map(item => ({
-              ...item,
-              peso_lord_i: item.peso_lord_i ?? 80.0,
-              peso_dona_y: item.peso_dona_y ?? 50.0
-            }));
-            setEntries(normalized);
-            isLoadedRef.current = true;
-            return;
-          }
-        }
-      } catch {}
+      const syncEntries = leerGlobal('bitacora');
+      const listaFinal = ordenarEntradas(Array.isArray(syncEntries) ? syncEntries : localEntries);
 
-      setEntries(INITIAL_ENTRIES);
       isLoadedRef.current = true;
+      setEntries(listaFinal);
+      setSemanaNombre(`Semana ${listaFinal.length + 1}`);
+      if (listaFinal.length > 0) {
+        if (listaFinal[0].peso_lord_i != null) setPesoLordI(String(listaFinal[0].peso_lord_i));
+        if (listaFinal[0].peso_dona_y != null) setPesoDonaY(String(listaFinal[0].peso_dona_y));
+      }
+      anotarGlobal('bitacora', listaFinal);
     }
 
     loadEntries();
   }, [cryptoKey]);
 
-  // Guardado seguro cifrado en localStorage
+  // Suscripción en vivo a cambios recibidos desde otro móvil
+  useEffect(
+    () =>
+      escucharGlobal('bitacora', (remotas) => {
+        if (Array.isArray(remotas)) setEntries(ordenarEntradas(remotas));
+      }),
+    []
+  );
+
+  // Guardado seguro cifrado en localStorage y propagación a sincronización
   useEffect(() => {
     if (!isLoadedRef.current) {
       return;
     }
+    anotarGlobal('bitacora', entries);
+
     async function persistEntries() {
       if (!cryptoKey) {
         return;
@@ -115,22 +149,25 @@ export default function BitacoraProgreso({ cryptoKey }) {
 
   const handleAddEntry = (e) => {
     e.preventDefault();
-    if (!pesoLordI || !pesoDonaY) return;
+    const pI = parseFloat(pesoLordI);
+    const pY = parseFloat(pesoDonaY);
+    if (!Number.isFinite(pI) || !Number.isFinite(pY) || pI <= 0 || pY <= 0) return;
 
     const newEntry = {
       id: Date.now(),
       fecha,
       semana: semanaNombre,
-      peso_lord_i: parseFloat(pesoLordI) || 80.0,
-      peso_dona_y: parseFloat(pesoDonaY) || 50.0,
+      peso_lord_i: pI,
+      peso_dona_y: pY,
       energia_gym: energiaGym,
       notas: notas.trim() || 'Sin observaciones destacadas.'
     };
 
-    setEntries([newEntry, ...entries]);
+    const nextEntries = ordenarEntradas([newEntry, ...entries]);
+    setEntries(nextEntries);
     setShowForm(false);
     setNotas('');
-    setSemanaNombre(`Semana ${entries.length + 2}`);
+    setSemanaNombre(`Semana ${nextEntries.length + 1}`);
   };
 
   const deleteEntry = (id) => {
@@ -141,24 +178,28 @@ export default function BitacoraProgreso({ cryptoKey }) {
 
   const copiarBitacoraParaChat = () => {
     let texto = `📊 BITÁCORA DE EVOLUCIÓN - LORD.I & DOÑA.Y\n\n`;
-    entries.forEach(e => {
-      const pI = e.peso_lord_i ?? 80.0;
-      const pY = e.peso_dona_y ?? 50.0;
-      texto += `[${e.semana} - ${e.fecha}]\n`;
-      texto += `• Lord.I: ${pI} kg\n`;
-      texto += `• Doña.Y: ${pY} kg\n`;
-      texto += `• Energía en entrenamiento: ${e.energia_gym}\n`;
-      texto += `• Notas/Sensaciones: ${e.notas}\n\n`;
-    });
+    if (entries.length === 0) {
+      texto += 'Sin pesajes registrados todavía.\n';
+    } else {
+      entries.forEach(e => {
+        const pI = e.peso_lord_i != null ? `${e.peso_lord_i} kg` : '—';
+        const pY = e.peso_dona_y != null ? `${e.peso_dona_y} kg` : '—';
+        texto += `[${e.semana} - ${e.fecha}]\n`;
+        texto += `• Lord.I: ${pI}\n`;
+        texto += `• Doña.Y: ${pY}\n`;
+        texto += `• Energía en entrenamiento: ${e.energia_gym}\n`;
+        texto += `• Notas/Sensaciones: ${e.notas}\n\n`;
+      });
+    }
 
     navigator.clipboard.writeText(texto);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
   };
 
-  const latest = entries[0] || INITIAL_ENTRIES[0];
-  const latestPesoLordI = latest?.peso_lord_i ?? 80.0;
-  const latestPesoDonaY = latest?.peso_dona_y ?? 50.0;
+  const latest = entries[0] || null;
+  const latestPesoLordI = latest?.peso_lord_i != null ? Number(latest.peso_lord_i).toFixed(1) : '—';
+  const latestPesoDonaY = latest?.peso_dona_y != null ? Number(latest.peso_dona_y).toFixed(1) : '—';
 
   return (
     <div className="space-y-6">
@@ -177,8 +218,8 @@ export default function BitacoraProgreso({ cryptoKey }) {
           </div>
 
           <div className="flex items-baseline gap-3 my-3">
-            <span className="text-4xl font-black text-white">{Number(latestPesoLordI).toFixed(1)}</span>
-            <span className="text-lg text-blue-300 font-semibold">kg</span>
+            <span className="text-4xl font-black text-white">{latestPesoLordI}</span>
+            {latest?.peso_lord_i != null && <span className="text-lg text-blue-300 font-semibold">kg</span>}
             <span className="text-xs text-blue-300/80 font-medium ml-auto">
               Meta: Recomposición muscular
             </span>
@@ -204,8 +245,8 @@ export default function BitacoraProgreso({ cryptoKey }) {
           </div>
 
           <div className="flex items-baseline gap-3 my-3">
-            <span className="text-4xl font-black text-white">{Number(latestPesoDonaY).toFixed(1)}</span>
-            <span className="text-lg text-rose-300 font-semibold">kg</span>
+            <span className="text-4xl font-black text-white">{latestPesoDonaY}</span>
+            {latest?.peso_dona_y != null && <span className="text-lg text-rose-300 font-semibold">kg</span>}
             <span className="text-xs text-rose-300/80 font-medium ml-auto">
               Meta: Superávit calórico y masa magra
             </span>
@@ -291,6 +332,7 @@ export default function BitacoraProgreso({ cryptoKey }) {
               <input 
                 type="number" 
                 step="0.1" 
+                placeholder="kg"
                 value={pesoLordI} 
                 onChange={(e) => setPesoLordI(e.target.value)}
                 className="w-full px-3 py-1.5 bg-blue-50/50 border border-blue-200 rounded-lg text-xs font-bold text-blue-900"
@@ -303,6 +345,7 @@ export default function BitacoraProgreso({ cryptoKey }) {
               <input 
                 type="number" 
                 step="0.1" 
+                placeholder="kg"
                 value={pesoDonaY} 
                 onChange={(e) => setPesoDonaY(e.target.value)}
                 className="w-full px-3 py-1.5 bg-rose-50/50 border border-rose-200 rounded-lg text-xs font-bold text-rose-900"
@@ -359,8 +402,8 @@ export default function BitacoraProgreso({ cryptoKey }) {
       {/* Lista Histórica */}
       <div className="space-y-3">
         {entries.map((entry) => {
-          const pI = entry.peso_lord_i ?? 80.0;
-          const pY = entry.peso_dona_y ?? 50.0;
+          const pI = entry.peso_lord_i != null ? `${Number(entry.peso_lord_i).toFixed(1)} kg` : '—';
+          const pY = entry.peso_dona_y != null ? `${Number(entry.peso_dona_y).toFixed(1)} kg` : '—';
 
           return (
             <div 
@@ -383,22 +426,20 @@ export default function BitacoraProgreso({ cryptoKey }) {
               <div className="flex items-center gap-4 shrink-0 bg-slate-50 p-2.5 rounded-xl border border-slate-100 self-start sm:self-center">
                 <div className="text-center">
                   <div className="text-xs uppercase font-bold text-blue-800">Lord.I</div>
-                  <div className="text-base font-black text-slate-900">{Number(pI).toFixed(1)} kg</div>
+                  <div className="text-base font-black text-slate-900">{pI}</div>
                 </div>
                 <div className="h-6 w-px bg-slate-200"></div>
                 <div className="text-center">
                   <div className="text-xs uppercase font-bold text-rose-800">Doña.Y</div>
-                  <div className="text-base font-black text-slate-900">{Number(pY).toFixed(1)} kg</div>
+                  <div className="text-base font-black text-slate-900">{pY}</div>
                 </div>
-                {entries.length > 1 && (
-                  <button
-                    onClick={() => deleteEntry(entry.id)}
-                    className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors ml-1"
-                    title="Eliminar registro"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
+                <button
+                  onClick={() => deleteEntry(entry.id)}
+                  className="text-slate-400 hover:text-rose-600 p-1 rounded transition-colors ml-1"
+                  title="Eliminar registro"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                </button>
               </div>
             </div>
           );
@@ -406,7 +447,7 @@ export default function BitacoraProgreso({ cryptoKey }) {
 
         {entries.length === 0 && (
           <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500">
-            Aún no hay registros en la bitácora. Haz clic en <strong>"Nuevo Registro"</strong> para anotar el pesaje del domingo.
+            Aún no hay pesajes registrados en la bitácora. Haz clic en <strong>"Nuevo Registro"</strong> para anotar el primer pesaje.
           </div>
         )}
       </div>

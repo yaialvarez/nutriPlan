@@ -96,7 +96,7 @@ export default function FichaRecetaModal({ receta, nutricion, onClose }) {
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-bold text-blue-900 flex items-center gap-1.5 text-sm">
                     <User className="w-4 h-4 text-blue-600" />
-                    Lord.I (Recomposición 80kg)
+                    Lord.I (Recomposición)
                   </span>
                   <span className="text-xs bg-blue-100 text-blue-800 px-2 py-0.5 rounded-md font-medium">
                     máx. 40 g prot por toma
@@ -116,7 +116,7 @@ export default function FichaRecetaModal({ receta, nutricion, onClose }) {
                 <div className="flex items-center justify-between mb-2">
                   <span className="font-bold text-rose-900 flex items-center gap-1.5 text-sm">
                     <User className="w-4 h-4 text-rose-600" />
-                    Doña.Y (Superávit 50kg)
+                    Doña.Y (Superávit)
                   </span>
                   <span className="text-xs bg-rose-100 text-rose-800 px-2 py-0.5 rounded-md font-medium">
                     Extra hidrato + batido

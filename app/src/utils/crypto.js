@@ -28,7 +28,7 @@ export function base64ToUint8Array(base64) {
 /**
  * Deriva una clave AES-GCM de 256 bits a partir de la contraseña y un salt mediante PBKDF2.
  */
-export async function deriveKey(password, saltUint8) {
+export async function deriveKey(password, saltUint8, iterations = 100000) {
   const enc = new TextEncoder();
   const subtle = window.crypto.subtle;
   const baseKey = await subtle.importKey(
@@ -42,7 +42,7 @@ export async function deriveKey(password, saltUint8) {
     {
       name: 'PBKDF2',
       salt: saltUint8,
-      iterations: 100000,
+      iterations,
       hash: 'SHA-256'
     },
     baseKey,
@@ -55,12 +55,12 @@ export async function deriveKey(password, saltUint8) {
 /**
  * Cifra un objeto o string con AES-GCM 256 bits usando la contraseña proporcionada.
  */
-export async function encryptData(data, password) {
+export async function encryptData(data, password, iterations = 600000) {
   const enc = new TextEncoder();
   const plaintext = typeof data === 'string' ? data : JSON.stringify(data);
   const salt = window.crypto.getRandomValues(new Uint8Array(16));
   const iv = window.crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(password, salt, iterations);
   const ciphertext = await window.crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
     key,
@@ -70,6 +70,7 @@ export async function encryptData(data, password) {
   return {
     salt: uint8ArrayToBase64(salt),
     iv: uint8ArrayToBase64(iv),
+    iterations,
     ciphertext: uint8ArrayToBase64(new Uint8Array(ciphertext))
   };
 }
@@ -85,8 +86,9 @@ export async function decryptData(encryptedBundle, password) {
   const salt = base64ToUint8Array(encryptedBundle.salt);
   const iv = base64ToUint8Array(encryptedBundle.iv);
   const ciphertext = base64ToUint8Array(encryptedBundle.ciphertext);
+  const iterations = encryptedBundle.iterations || 100000;
 
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(password, salt, iterations);
   const decrypted = await window.crypto.subtle.decrypt(
     { name: 'AES-GCM', iv },
     key,
@@ -149,6 +151,69 @@ export async function openBundle(bundle, key) {
 /** Salt del paquete: es el de perfiles_encrypted.json, estable entre despliegues. */
 export function bundleSalt(bundle) {
   return base64ToUint8Array(bundle.cifrado ? bundle.salt : bundle.perfiles_encrypted.salt);
+}
+
+/** Iteraciones PBKDF2 del paquete (retrocompatible con paquetes previos de 100.000). */
+export function bundleIterations(bundle) {
+  return (bundle?.cifrado ? bundle.iterations : bundle?.perfiles_encrypted?.iterations) || 100000;
+}
+
+const VAULT_KEY = 'nutriplan_boveda';
+const VAULT_EXCLUDED_KEYS = new Set(['nutriplan_tema', 'nutriplan_sync_gist', VAULT_KEY]);
+
+/**
+ * Cifra en una bóveda temporal las claves locales de estado de NutriPlan al bloquear la sesión
+ * y las elimina de localStorage en claro.
+ */
+export async function guardarBovedaBloqueo(key) {
+  if (!key) return;
+  try {
+    const claves = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('nutriplan_') && !VAULT_EXCLUDED_KEYS.has(k)) {
+        claves.push(k);
+      }
+    }
+    if (claves.length === 0) return;
+
+    const mapa = {};
+    for (const k of claves) {
+      const val = localStorage.getItem(k);
+      if (typeof val === 'string') {
+        mapa[k] = val;
+      }
+    }
+    const cifrado = await encryptWithKey(mapa, key);
+    localStorage.setItem(VAULT_KEY, JSON.stringify(cifrado));
+    for (const k of claves) {
+      localStorage.removeItem(k);
+    }
+  } catch (e) {
+    console.error('Error guardando bóveda de bloqueo:', e);
+  }
+}
+
+/**
+ * Descifra y restaura las claves de estado de NutriPlan desde la bóveda al desbloquear.
+ */
+export async function restaurarBovedaBloqueo(key) {
+  if (!key) return;
+  try {
+    const raw = localStorage.getItem(VAULT_KEY);
+    if (!raw) return;
+    const mapa = await decryptWithKey(JSON.parse(raw), key);
+    if (mapa && typeof mapa === 'object') {
+      for (const [k, v] of Object.entries(mapa)) {
+        if (typeof v === 'string') {
+          localStorage.setItem(k, v);
+        }
+      }
+    }
+    localStorage.removeItem(VAULT_KEY);
+  } catch (e) {
+    console.error('Error restaurando bóveda de bloqueo:', e);
+  }
 }
 
 // --- Sesión persistente: se guarda la clave derivada (no exportable) en IndexedDB, nunca la contraseña ---

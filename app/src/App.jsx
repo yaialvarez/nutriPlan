@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense, lazy } from 'react';
 import {
   Calendar,
   Flame,
@@ -15,34 +15,46 @@ import {
   CloudOff
 } from 'lucide-react';
 
-// Paquete de datos generado por scripts/build_bundle.js (cifrado cuando hay APP_PASSWORD)
-import bundle from './data/bundle.json';
+// Paquete de datos generado por scripts/build_bundle.js (carga diferida en chunk aparte + precarga)
+let bundlePromise = null;
+function cargarBundle() {
+  if (!bundlePromise) {
+    bundlePromise = import('./data/bundle.json').then((m) => m.default);
+  }
+  return bundlePromise;
+}
+if (typeof window !== 'undefined') {
+  cargarBundle().catch(() => {});
+}
 
 // Utilidades criptográficas
 import {
   deriveKey,
   openBundle,
   bundleSalt,
+  bundleIterations,
   saveSessionKey,
   loadSessionKey,
   getLegacyPassword,
-  clearAuthSession
+  clearAuthSession,
+  guardarBovedaBloqueo,
+  restaurarBovedaBloqueo
 } from './utils/crypto';
 import { migrarBitacora } from './utils/bitacora';
 import { claveSemana, useEstadoSemanal } from './utils/semana';
 import { iniciarSync, detenerSync, aplicarEnlace, suscribirEstado } from './utils/sync';
 
-// Componentes
+// Componentes (pantalla inicial y primera pestaña estáticos; resto en chunks diferidos)
 import LockScreen from './components/LockScreen';
 import CalendarioSemanal from './components/CalendarioSemanal';
-import GuiaBatchCooking from './components/GuiaBatchCooking';
-import ListaCompra from './components/ListaCompra';
-import Recetario from './components/Recetario';
-import BitacoraProgreso from './components/BitacoraProgreso';
-import FichaRecetaModal from './components/FichaRecetaModal';
-import ReglasMedicasModal from './components/ReglasMedicasModal';
-import CambiarPlatoModal from './components/CambiarPlatoModal';
-import SincronizarModal from './components/SincronizarModal';
+const GuiaBatchCooking = lazy(() => import('./components/GuiaBatchCooking'));
+const ListaCompra = lazy(() => import('./components/ListaCompra'));
+const Recetario = lazy(() => import('./components/Recetario'));
+const BitacoraProgreso = lazy(() => import('./components/BitacoraProgreso'));
+const FichaRecetaModal = lazy(() => import('./components/FichaRecetaModal'));
+const ReglasMedicasModal = lazy(() => import('./components/ReglasMedicasModal'));
+const CambiarPlatoModal = lazy(() => import('./components/CambiarPlatoModal'));
+const SincronizarModal = lazy(() => import('./components/SincronizarModal'));
 import { clasificarRecetario } from './utils/equilibrio';
 
 const TABS = [
@@ -103,8 +115,10 @@ export default function App() {
   const [avisoSync, setAvisoSync] = useState(null);
 
   const unlockWithPassword = async (password) => {
-    const key = await deriveKey(password, bundleSalt(bundle));
-    const abiertos = await openBundle(bundle, key);
+    const b = await cargarBundle();
+    const key = await deriveKey(password, bundleSalt(b), bundleIterations(b));
+    const abiertos = await openBundle(b, key);
+    await restaurarBovedaBloqueo(key);
     await migrarBitacora(password, key);
     await saveSessionKey(key);
     try {
@@ -122,7 +136,10 @@ export default function App() {
       const key = await loadSessionKey();
       if (key) {
         try {
-          setDatos(await openBundle(bundle, key));
+          const b = await cargarBundle();
+          const abiertos = await openBundle(b, key);
+          await restaurarBovedaBloqueo(key);
+          setDatos(abiertos);
           setCryptoKey(key);
           setCheckingAuth(false);
           return;
@@ -147,6 +164,7 @@ export default function App() {
 
   const handleLock = async () => {
     detenerSync();
+    if (cryptoKey) await guardarBovedaBloqueo(cryptoKey);
     await clearAuthSession();
     setDatos(null);
     setCryptoKey(null);
@@ -304,45 +322,51 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'batch' && (
-          <GuiaBatchCooking
-            batchData={menuData?.batch_cooking_domingo}
-            semana={semana}
-            menuData={menuData}
-            recetarioData={recetarioData}
-            cambios={cambios}
-            nutricion={nutricion}
-            despensaData={despensaData}
-          />
-        )}
+        <Suspense
+          fallback={
+            <div className="py-12 flex justify-center">
+              <div className="w-7 h-7 border-2 border-emerald-500/20 border-t-emerald-500 rounded-full animate-spin" />
+            </div>
+          }
+        >
+          {activeTab === 'batch' && (
+            <GuiaBatchCooking
+              batchData={menuData?.batch_cooking_domingo}
+              semana={semana}
+              menuData={menuData}
+              recetarioData={recetarioData}
+              cambios={cambios}
+              nutricion={nutricion}
+              despensaData={despensaData}
+            />
+          )}
 
-        {activeTab === 'compra' && (
-          <ListaCompra
-            listaData={listaData}
-            despensaData={despensaData}
-            preciosLidl={files?.['precios_lidl.json']}
-            semana={semana}
-            menuData={menuData}
-            recetarioData={recetarioData}
-            cambios={cambios}
-            compraRecetas={files?.['compra_recetas.json']}
-          />
-        )}
+          {activeTab === 'compra' && (
+            <ListaCompra
+              listaData={listaData}
+              despensaData={despensaData}
+              preciosLidl={files?.['precios_lidl.json']}
+              semana={semana}
+              menuData={menuData}
+              recetarioData={recetarioData}
+              cambios={cambios}
+              compraRecetas={files?.['compra_recetas.json']}
+            />
+          )}
 
-        {activeTab === 'recetas' && (
-          <Recetario
-            recetarioData={recetarioData}
-            nutricion={nutricion}
-            menuData={menuData}
-            onSelectReceta={(receta) => setSelectedReceta(receta)}
-          />
-        )}
+          {activeTab === 'recetas' && (
+            <Recetario
+              recetarioData={recetarioData}
+              nutricion={nutricion}
+              menuData={menuData}
+              onSelectReceta={(receta) => setSelectedReceta(receta)}
+            />
+          )}
 
-        {activeTab === 'bitacora' && (
-          <BitacoraProgreso
-            cryptoKey={cryptoKey}
-          />
-        )}
+          {activeTab === 'bitacora' && (
+            <BitacoraProgreso cryptoKey={cryptoKey} perfilesData={datos.perfiles} />
+          )}
+        </Suspense>
       </main>
 
       {/* Barra de Navegación Inferior Móvil */}
@@ -362,22 +386,49 @@ export default function App() {
       </nav>
 
       {/* Modales */}
-      {selectedReceta && (
-        <FichaRecetaModal
-          receta={selectedReceta}
-          nutricion={nutricion[selectedReceta.id]}
-          onClose={() => setSelectedReceta(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {selectedReceta && (
+          <FichaRecetaModal
+            receta={selectedReceta}
+            nutricion={nutricion[selectedReceta.id]}
+            onClose={() => setSelectedReceta(null)}
+          />
+        )}
 
-      {showReglas && (
-        <ReglasMedicasModal
-          perfilesData={datos.perfiles}
-          onClose={() => setShowReglas(false)}
-        />
-      )}
+        {showReglas && (
+          <ReglasMedicasModal
+            perfilesData={datos.perfiles}
+            onClose={() => setShowReglas(false)}
+          />
+        )}
 
-      {showSync && <SincronizarModal estado={syncEstado} onClose={() => setShowSync(false)} />}
+        {showSync && <SincronizarModal estado={syncEstado} onClose={() => setShowSync(false)} />}
+
+        {cambiando && (
+          <CambiarPlatoModal
+            menuData={menuData}
+            recetarioData={recetarioData}
+            nutricion={nutricion}
+            nutricionBase={nutricionBase}
+            reglas={reglas}
+            clases={clases}
+            cambios={cambios}
+            idx={cambiando.idx}
+            tipo={cambiando.tipo}
+            onElegir={(recetaId) => {
+              const slot = `${cambiando.idx}-${cambiando.tipo}`;
+              setCambios((prev) => {
+                const next = { ...prev };
+                if (recetaId) next[slot] = recetaId;
+                else delete next[slot];
+                return next;
+              });
+              setCambiando(null);
+            }}
+            onClose={() => setCambiando(null)}
+          />
+        )}
+      </Suspense>
 
       {avisoSync && (
         <div
@@ -388,31 +439,6 @@ export default function App() {
         >
           {avisoSync.texto}
         </div>
-      )}
-
-      {cambiando && (
-        <CambiarPlatoModal
-          menuData={menuData}
-          recetarioData={recetarioData}
-          nutricion={nutricion}
-          nutricionBase={nutricionBase}
-          reglas={reglas}
-          clases={clases}
-          cambios={cambios}
-          idx={cambiando.idx}
-          tipo={cambiando.tipo}
-          onElegir={(recetaId) => {
-            const slot = `${cambiando.idx}-${cambiando.tipo}`;
-            setCambios((prev) => {
-              const next = { ...prev };
-              if (recetaId) next[slot] = recetaId;
-              else delete next[slot];
-              return next;
-            });
-            setCambiando(null);
-          }}
-          onClose={() => setCambiando(null)}
-        />
       )}
     </div>
   );

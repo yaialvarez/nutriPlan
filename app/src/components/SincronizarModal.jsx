@@ -68,7 +68,7 @@ export default function SincronizarModal({ estado, onClose }) {
               Sincronizar móviles
             </h2>
             <p className="text-slate-300 text-xs sm:text-sm mt-0.5">
-              Cambios de plato, comidas fuera, compra marcada, "ya lo tengo", extras y batch cooking.
+              Cambios de plato, comidas fuera, compra marcada, "ya lo tengo", extras, batch cooking y bitácora.
             </p>
           </div>
           <button
