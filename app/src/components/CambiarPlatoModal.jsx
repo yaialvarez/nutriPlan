@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { X, Shuffle, Clock, RotateCcw, Check, AlertTriangle, Scale, DoorOpen, Plus } from 'lucide-react';
+import { X, Shuffle, Clock, RotateCcw, Check, AlertTriangle, Scale, DoorOpen, Plus, Search } from 'lucide-react';
 import { FUERA, fechasDelMenu, recetaDeToma } from '../utils/semana';
-import { evaluarSemana } from '../utils/equilibrio';
+import { evaluarSemana, normalizar } from '../utils/equilibrio';
 
 /**
  * Alternativas compatibles para una toma: mismo tipo (comida/cena), apto tupper si es
@@ -61,6 +61,7 @@ function alternativas({ menuData, recetarioData, nutricion, nutricionBase, regla
 export default function CambiarPlatoModal(props) {
   const { menuData, recetarioData, nutricion, nutricionBase, reglas, clases, cambios, idx, tipo, onElegir, onClose } = props;
   const [verTodas, setVerTodas] = useState(false);
+  const [busqueda, setBusqueda] = useState('');
   const dia = menuData.dias[idx];
   const toma = dia[tipo];
   const cambiada = !!cambios[`${idx}-${tipo}`];
@@ -71,7 +72,15 @@ export default function CambiarPlatoModal(props) {
     () => alternativas({ menuData, recetarioData, nutricion, nutricionBase, reglas, clases, cambios, idx, tipo }),
     [menuData, recetarioData, nutricion, nutricionBase, reglas, clases, cambios, idx, tipo]
   );
-  const visibles = verTodas ? opciones : opciones.slice(0, 3);
+  const consulta = busqueda.trim();
+  const filtradas = useMemo(() => {
+    if (!consulta) return opciones;
+    const q = normalizar(consulta);
+    return opciones.filter(({ receta: r }) =>
+      normalizar(`${r.nombre} ${r.origen_cocina || ''} ${(r.ingredientes || []).map((i) => i.item).join(' ')}`).includes(q)
+    );
+  }, [opciones, consulta]);
+  const visibles = consulta ? filtradas : verTodas ? opciones : opciones.slice(0, 3);
   const esBatch = !!toma.receta_id && /batch|tupper/i.test(toma.origen || '');
 
   return (
@@ -126,6 +135,30 @@ export default function CambiarPlatoModal(props) {
             </p>
           )}
 
+          {opciones.length > 0 && (
+            <div className="relative">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Buscar plato o ingrediente..."
+                value={busqueda}
+                onChange={(e) => setBusqueda(e.target.value)}
+                aria-label="Buscar receta alternativa"
+                className="w-full pl-9 pr-9 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-violet-500"
+              />
+              {consulta && (
+                <button
+                  type="button"
+                  onClick={() => setBusqueda('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200/70"
+                  aria-label="Limpiar búsqueda"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+          )}
+
           {visibles.map(({ receta, repetida, nuevos, resueltos }) => {
             const n = nutricion[receta.id];
             return (
@@ -167,7 +200,13 @@ export default function CambiarPlatoModal(props) {
             <p className="text-sm text-slate-600">No hay alternativas compatibles en el recetario para esta toma.</p>
           )}
 
-          {opciones.length > 3 && (
+          {opciones.length > 0 && consulta && filtradas.length === 0 && (
+            <p className="text-sm text-slate-600">
+              Ninguna alternativa compatible para esta toma coincide con «{consulta}».
+            </p>
+          )}
+
+          {!consulta && opciones.length > 3 && (
             <button
               onClick={() => setVerTodas(!verTodas)}
               className="w-full text-sm font-semibold text-slate-600 hover:text-slate-900 py-2"
