@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { anotarLocal, escuchar } from './sync';
+import { anotarLocal, escuchar } from './sync.js';
 
 /** Fecha local (sin hora) a partir de 'AAAA-MM-DD'. */
 export function parseFecha(iso) {

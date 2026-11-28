@@ -1,4 +1,4 @@
-import { encryptWithKey, decryptWithKey, uint8ArrayToBase64, base64ToUint8Array } from './crypto';
+import { encryptWithKey, decryptWithKey, uint8ArrayToBase64, base64ToUint8Array } from './crypto.js';
 
 /**
  * Sincronización del estado semanal entre móviles (cambios de plato, compra marcada,

@@ -609,7 +609,7 @@ def verificar_semana(carpeta):
                 shutil.copy(ruta, tmp)
         for nombre in FICHEROS_SEMANA:
             shutil.copy(os.path.join(carpeta, nombre), tmp)
-        env = dict(os.environ, NUTRIPLAN_DATA_DIR=tmp)
+        env = dict(os.environ, NUTRIPLAN_DATA_DIR=tmp, PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
         proc = subprocess.run([sys.executable, os.path.join(BASE_DIR, "scripts", "verificar_reglas.py")],
                               capture_output=True, text=True, env=env)
     return proc.returncode == 0, proc.stdout + proc.stderr
