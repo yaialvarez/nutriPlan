@@ -11,9 +11,17 @@ con el ticket estimado. Cada semana solo se edita compra_semana.json, no este sc
 """
 
 import os
+import re
 import sys
 import json
 from typing import List, Dict, Any
+
+MARISCO_RE = re.compile(
+    r"\b(gambas?|langostinos?|mejillones?|almejas?|mariscos?|bogavantes?|langostas?|"
+    r"cigalas?|berberechos?|vieiras?|navajas?|ostras?|cangrejos?|centollos?|necoras?|"
+    r"nécoras?|percebes?|pulpos?|calamares?|calamar|sepias?|chipirones?|gulas?|surimis?)\b",
+    re.IGNORECASE,
+)
 
 BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(BASE_DIR, "data")
@@ -67,6 +75,8 @@ def resolve_item(cfg: Dict[str, Any], catalog: List[Dict[str, Any]]) -> Dict[str
             if "berenjena" in nombre or "oliva" in nombre or "aceituna" in nombre:
                 continue
             if "picante" in nombre or "chili" in nombre or "guindilla" in nombre or "jalapeño" in nombre:
+                continue
+            if MARISCO_RE.search(nombre):
                 continue
                 
             score = 0

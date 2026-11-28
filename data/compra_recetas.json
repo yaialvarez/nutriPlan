@@ -157,6 +157,18 @@
    "precio_referencia": 7.5,
    "formato_referencia": "kg"
   },
+  "chorizo_dulce": {
+   "id": "55135",
+   "nombre": "Taquitos de chorizo extra Revilla",
+   "nombre_receta": "Taquitos de chorizo dulce",
+   "pasillo": "Charcutería y quesos",
+   "subseccion": "Chorizo",
+   "unidad_receta": "pack 2 (~200 g)",
+   "envase": 200.0,
+   "precio_unitario": 2.55,
+   "precio_referencia": 12.75,
+   "formato_referencia": "kg"
+  },
   "salchichas": {
    "id": "6040",
    "nombre": "Longaniza magro fresca",
@@ -505,6 +517,54 @@
    "precio_referencia": 1.875,
    "formato_referencia": "kg"
   },
+  "tortitas_arroz": {
+   "id": "14013",
+   "nombre": "Tortitas de arroz Hacendado",
+   "nombre_receta": "Tortitas de arroz",
+   "pasillo": "Cereales y galletas",
+   "subseccion": "Tortitas",
+   "unidad_receta": "paquete",
+   "envase": 1,
+   "precio_unitario": 1.1,
+   "precio_referencia": 8.871,
+   "formato_referencia": "kg"
+  },
+  "muesli": {
+   "id": "35892",
+   "nombre": "Muesli Crunchy Hacendado sin azúcares añadidos",
+   "nombre_receta": "Muesli sin azúcares añadidos",
+   "pasillo": "Cereales y galletas",
+   "subseccion": "Cereales integrales y muesli",
+   "unidad_receta": "paquete 500 g",
+   "envase": 500.0,
+   "precio_unitario": 1.9,
+   "precio_referencia": 3.8,
+   "formato_referencia": "kg"
+  },
+  "copos_avena": {
+   "id": "86341",
+   "nombre": "Copos de avena Brüggen",
+   "nombre_receta": "Copos de avena",
+   "pasillo": "Cereales y galletas",
+   "subseccion": "Cereales integrales y muesli",
+   "unidad_receta": "paquete 800 g",
+   "envase": 800.0,
+   "precio_unitario": 1.3,
+   "precio_referencia": 1.625,
+   "formato_referencia": "kg"
+  },
+  "galletas_maria": {
+   "id": "14102",
+   "nombre": "Galletas María Hacendado",
+   "nombre_receta": "Galletas María",
+   "pasillo": "Cereales y galletas",
+   "subseccion": "Galletas desayuno",
+   "unidad_receta": "paquete 800 g",
+   "envase": 80,
+   "precio_unitario": 1.35,
+   "precio_referencia": 1.688,
+   "formato_referencia": "kg"
+  },
   "fideos_arroz": {
    "id": "35981",
    "nombre": "Noodles de arroz Hacendado",
@@ -599,6 +659,18 @@
    "envase": 500.0,
    "precio_unitario": 0.8,
    "precio_referencia": 1.6,
+   "formato_referencia": "kg"
+  },
+  "lasana_refrigerada": {
+   "id": "4487",
+   "nombre": "Lasaña boloñesa Hacendado",
+   "nombre_receta": "Lasaña boloñesa refrigerada",
+   "pasillo": "Pizzas y platos preparados",
+   "subseccion": "Pasta",
+   "unidad_receta": "bandeja 350 g",
+   "envase": 1,
+   "precio_unitario": 2.75,
+   "precio_referencia": 7.858,
    "formato_referencia": "kg"
   },
   "lasana": {
@@ -793,6 +865,18 @@
    "precio_referencia": 2.4,
    "formato_referencia": "L"
   },
+  "chili_lata": {
+   "id": "23137",
+   "nombre": "Chili con carne Hacendado",
+   "nombre_receta": "Chili con carne Hacendado",
+   "pasillo": "Aceite, especias y salsas",
+   "subseccion": "Otras salsas",
+   "unidad_receta": "bote 420 g",
+   "envase": 1,
+   "precio_unitario": 2.8,
+   "precio_referencia": 6.667,
+   "formato_referencia": "kg"
+  },
   "tahini": {
    "id": "17441",
    "nombre": "Pasta de sésamo Tahini Hacendado",
@@ -805,6 +889,30 @@
    "precio_referencia": 14.75,
    "formato_referencia": "kg"
   },
+  "chocolate_negro": {
+   "id": "23773",
+   "nombre": "Chocolate negro 72% de cacao Hacendado",
+   "nombre_receta": "Chocolate negro 72% cacao",
+   "pasillo": "Azúcar, caramelos y chocolate",
+   "subseccion": "Chocolate negro",
+   "unidad_receta": "tableta 100 g",
+   "envase": 100.0,
+   "precio_unitario": 1.65,
+   "precio_referencia": 16.5,
+   "formato_referencia": "kg"
+  },
+  "membrillo": {
+   "id": "86766",
+   "nombre": "Dulce de membrillo taco Hacendado",
+   "nombre_receta": "Dulce de membrillo",
+   "pasillo": "Conservas, caldos y cremas",
+   "subseccion": "Conservas fruta",
+   "unidad_receta": "paquete 250 g",
+   "envase": 250.0,
+   "precio_unitario": 2.1,
+   "precio_referencia": 8.4,
+   "formato_referencia": "kg"
+  },
   "ciruelas": {
    "id": "20020",
    "nombre": "Ciruelas desecadas sin hueso Hacendado",
@@ -815,6 +923,42 @@
    "envase": 250.0,
    "precio_unitario": 2.14,
    "precio_referencia": 8.56,
+   "formato_referencia": "kg"
+  },
+  "pasas": {
+   "id": "23010",
+   "nombre": "Pasas sultanas sin semillas Hacendado",
+   "nombre_receta": "Pasas sultanas sin semillas",
+   "pasillo": "Aperitivos",
+   "subseccion": "Fruta desecada",
+   "unidad_receta": "paquete 250 g",
+   "envase": 250.0,
+   "precio_unitario": 1.65,
+   "precio_referencia": 6.6,
+   "formato_referencia": "kg"
+  },
+  "datiles": {
+   "id": "15301",
+   "nombre": "Dátiles desecados sin hueso Hacendado",
+   "nombre_receta": "Dátiles desecados sin hueso",
+   "pasillo": "Aperitivos",
+   "subseccion": "Fruta desecada",
+   "unidad_receta": "paquete 250 g",
+   "envase": 250.0,
+   "precio_unitario": 1.65,
+   "precio_referencia": 6.6,
+   "formato_referencia": "kg"
+  },
+  "orejones": {
+   "id": "13877",
+   "nombre": "Orejones albaricoque Hacendado",
+   "nombre_receta": "Orejones de albaricoque",
+   "pasillo": "Aperitivos",
+   "subseccion": "Fruta desecada",
+   "unidad_receta": "paquete 200 g",
+   "envase": 200.0,
+   "precio_unitario": 3.05,
+   "precio_referencia": 15.25,
    "formato_referencia": "kg"
   },
   "almendra": {
@@ -841,6 +985,18 @@
    "precio_referencia": 13.5,
    "formato_referencia": "kg"
   },
+  "avellana": {
+   "id": "34025",
+   "nombre": "Avellana tostada Hacendado 0% sal añadida",
+   "nombre_receta": "Avellanas tostadas sin sal",
+   "pasillo": "Aperitivos",
+   "subseccion": "Frutos secos",
+   "unidad_receta": "paquete 200 g",
+   "envase": 200.0,
+   "precio_unitario": 4.3,
+   "precio_referencia": 21.5,
+   "formato_referencia": "kg"
+  },
   "cacahuete": {
    "id": "34031",
    "nombre": "Cacahuete tostado Hacendado 0% sal añadida",
@@ -853,6 +1009,30 @@
    "precio_referencia": 3.625,
    "formato_referencia": "kg"
   },
+  "chia": {
+   "id": "5464",
+   "nombre": "Semillas de chía Hacendado",
+   "nombre_receta": "Semillas de chía",
+   "pasillo": "Aperitivos",
+   "subseccion": "Frutos secos",
+   "unidad_receta": "paquete 150 g",
+   "envase": 149.99,
+   "precio_unitario": 1.45,
+   "precio_referencia": 9.667,
+   "formato_referencia": "kg"
+  },
+  "semillas_girasol": {
+   "id": "34193",
+   "nombre": "Pipas girasol naturales Hacendado peladas",
+   "nombre_receta": "Pipas de girasol naturales peladas",
+   "pasillo": "Aperitivos",
+   "subseccion": "Frutos secos",
+   "unidad_receta": "paquete 200 g",
+   "envase": 200.0,
+   "precio_unitario": 1.15,
+   "precio_referencia": 5.75,
+   "formato_referencia": "kg"
+  },
   "pinones": {
    "id": "60869",
    "nombre": "Piñones Hacendado",
@@ -863,6 +1043,18 @@
    "envase": 1,
    "precio_unitario": 3.55,
    "precio_referencia": 50.715,
+   "formato_referencia": "kg"
+  },
+  "nueces": {
+   "id": "34024",
+   "nombre": "Nuez natural Hacendado pelada",
+   "nombre_receta": "Nueces naturales peladas",
+   "pasillo": "Aperitivos",
+   "subseccion": "Frutos secos",
+   "unidad_receta": "paquete 200 g",
+   "envase": 200.0,
+   "precio_unitario": 2.4,
+   "precio_referencia": 12.0,
    "formato_referencia": "kg"
   },
   "guisante": {
@@ -971,6 +1163,18 @@
    "envase": 1,
    "precio_unitario": 0.55,
    "precio_referencia": 2.5,
+   "formato_referencia": "kg"
+  },
+  "ensalada_verde": {
+   "id": "69757",
+   "nombre": "Ensalada mezcla brotes tiernos lavada",
+   "nombre_receta": "Ensalada mezcla brotes tiernos",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Lechuga",
+   "unidad_receta": "bolsa 100 g",
+   "envase": 1,
+   "precio_unitario": 1.2,
+   "precio_referencia": 12.0,
    "formato_referencia": "kg"
   },
   "lechuga": {
@@ -1140,6 +1344,114 @@
    "precio_unitario": 0.75,
    "precio_referencia": 2.5,
    "formato_referencia": "kg"
+  },
+  "platano": {
+   "id": "3819",
+   "nombre": "Plátano de Canarias IGP",
+   "nombre_receta": "Plátano de Canarias",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Plátano y uva",
+   "unidad_receta": "pieza",
+   "envase": 1,
+   "precio_unitario": 0.43,
+   "precio_referencia": 2.5,
+   "formato_referencia": "kg"
+  },
+  "manzana": {
+   "id": "3028",
+   "nombre": "Manzana Golden",
+   "nombre_receta": "Manzana Golden",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Manzana y pera",
+   "unidad_receta": "pieza",
+   "envase": 1,
+   "precio_unitario": 0.4,
+   "precio_referencia": 2.0,
+   "formato_referencia": "kg"
+  },
+  "pera": {
+   "id": "3119",
+   "nombre": "Pera Conferencia",
+   "nombre_receta": "Pera Conferencia",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Manzana y pera",
+   "unidad_receta": "pieza",
+   "envase": 1,
+   "precio_unitario": 0.5,
+   "precio_referencia": 2.5,
+   "formato_referencia": "kg"
+  },
+  "kiwi": {
+   "id": "3820",
+   "nombre": "Kiwi verde",
+   "nombre_receta": "Kiwi verde",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Fruta tropical",
+   "unidad_receta": "pieza",
+   "envase": 1,
+   "precio_unitario": 0.51,
+   "precio_referencia": 4.65,
+   "formato_referencia": "kg"
+  },
+  "mango": {
+   "id": "3050",
+   "nombre": "Mango",
+   "nombre_receta": "Mango",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Fruta tropical",
+   "unidad_receta": "pieza",
+   "envase": 1,
+   "precio_unitario": 1.05,
+   "precio_referencia": 2.7,
+   "formato_referencia": "kg"
+  },
+  "fresas": {
+   "id": "3723",
+   "nombre": "Fresas",
+   "nombre_receta": "Fresas",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Otras frutas",
+   "unidad_receta": "bandeja 400 g",
+   "envase": 400.0,
+   "precio_unitario": 3.0,
+   "precio_referencia": 7.5,
+   "formato_referencia": "kg"
+  },
+  "uva": {
+   "id": "3313",
+   "nombre": "Uva blanca sin semillas",
+   "nombre_receta": "Uva blanca sin semillas",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Plátano y uva",
+   "unidad_receta": "bandeja 600 g",
+   "envase": 600.0,
+   "precio_unitario": 1.95,
+   "precio_referencia": 3.25,
+   "formato_referencia": "kg"
+  },
+  "arandano": {
+   "id": "5501",
+   "nombre": "Arándanos",
+   "nombre_receta": "Arándanos",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Otras frutas",
+   "unidad_receta": "vaso 225 g",
+   "envase": 225.0,
+   "precio_unitario": 3.35,
+   "precio_referencia": 14.889,
+   "formato_referencia": "kg"
+  },
+  "hierbabuena": {
+   "id": "68037",
+   "nombre": "Hierbabuena",
+   "nombre_receta": "Hierbabuena fresca",
+   "pasillo": "Fruta y verdura",
+   "subseccion": "Hierbas aromáticas",
+   "unidad_receta": "manojo",
+   "envase": 1,
+   "precio_unitario": 1.35,
+   "precio_referencia": 3.375,
+   "formato_referencia": "100 g"
   },
   "perejil": {
    "id": "69701",
@@ -2162,46 +2474,27 @@
   "yogur_griego_nueces_platano_canela": {
    "necesidades": {
     "yogur_griego": 125.0,
-    "pinones": 0.0
+    "nueces": 45.0,
+    "platano": 1.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "1 unidad"
-    }
-   ]
+   "sin_producto": []
   },
   "manzana_asada_canela_nueces": {
    "necesidades": {
-    "pinones": 0.0,
+    "manzana": 4.0,
+    "nueces": 40.0,
+    "pasas": 40.0,
     "mantequilla": 20.0,
     "yogur": 250.0
    },
-   "sin_producto": [
-    {
-     "item": "Manzanas (Golden o Reineta)",
-     "cantidad": "4 unidades"
-    },
-    {
-     "item": "Pasas sultanas",
-     "cantidad": "40 g"
-    }
-   ]
+   "sin_producto": []
   },
   "natillas_caseras_huevo": {
    "necesidades": {
-    "huevos": 4.0
+    "huevos": 4.0,
+    "galletas_maria": 6.0
    },
-   "sin_producto": [
-    {
-     "item": "Extracto de vainilla",
-     "cantidad": "1 cucharadita"
-    },
-    {
-     "item": "Galletas María",
-     "cantidad": "6 unidades"
-    }
-   ]
+   "sin_producto": []
   },
   "arroz_con_leche_casero": {
    "necesidades": {
@@ -2215,149 +2508,72 @@
    "necesidades": {
     "huevos": 4.0
    },
-   "sin_producto": [
-    {
-     "item": "Extracto de vainilla",
-     "cantidad": "1 cucharadita"
-    }
-   ]
+   "sin_producto": []
   },
   "macedonia_fruta_zumo_naranja": {
    "necesidades": {
     "naranja": 3.0,
-    "almendra": 40.0
+    "platano": 2.0,
+    "manzana": 2.0,
+    "pera": 2.0,
+    "kiwi": 3.0,
+    "uva": 200.0,
+    "almendra": 40.0,
+    "hierbabuena": 1.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "2 unidades"
-    },
-    {
-     "item": "Manzana",
-     "cantidad": "2 unidades"
-    },
-    {
-     "item": "Pera",
-     "cantidad": "2 unidades"
-    },
-    {
-     "item": "Kiwi",
-     "cantidad": "3 unidades"
-    },
-    {
-     "item": "Uvas o fresas (según temporada)",
-     "cantidad": "200 g"
-    },
-    {
-     "item": "Hierbabuena fresca (opcional)",
-     "cantidad": "unas hojas"
-    }
-   ]
+   "sin_producto": []
   },
   "fruta_chocolate_negro_fundido": {
    "necesidades": {
-    "pinones": 0.0
+    "chocolate_negro": 100.0,
+    "fresas": 250.0,
+    "platano": 2.0,
+    "nueces": 20.0
    },
-   "sin_producto": [
-    {
-     "item": "Chocolate negro (70-85 % cacao)",
-     "cantidad": "1 tableta (100 g)"
-    },
-    {
-     "item": "Fresas",
-     "cantidad": "250 g"
-    },
-    {
-     "item": "Plátano",
-     "cantidad": "2 unidades"
-    }
-   ]
+   "sin_producto": []
   },
   "bizcocho_platano_avena_nueces": {
    "necesidades": {
+    "platano": 4.0,
+    "copos_avena": 200.0,
     "huevos": 3.0,
     "yogur": 125.0,
-    "pinones": 0.0,
-    "levadura": 1.0
+    "nueces": 60.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátanos muy maduros",
-     "cantidad": "4 unidades"
-    },
-    {
-     "item": "Copos de avena",
-     "cantidad": "200 g"
-    }
-   ]
+   "sin_producto": []
   },
   "pudin_chia_leche_mango": {
-   "necesidades": {},
-   "sin_producto": [
-    {
-     "item": "Semillas de chía",
-     "cantidad": "90 g"
-    },
-    {
-     "item": "Mango",
-     "cantidad": "1 unidad grande (o 300 g congelado)"
-    },
-    {
-     "item": "Extracto de vainilla",
-     "cantidad": "1 cucharadita"
-    }
-   ]
+   "necesidades": {
+    "chia": 90.0,
+    "mango": 1.0
+   },
+   "sin_producto": []
   },
   "compota_pera_manzana_yogur": {
    "necesidades": {
+    "pera": 4.0,
+    "manzana": 4.0,
     "limon": 1.0,
     "yogur_griego": 125.0,
     "almendra": 40.0
    },
-   "sin_producto": [
-    {
-     "item": "Peras",
-     "cantidad": "4 unidades"
-    },
-    {
-     "item": "Manzanas",
-     "cantidad": "4 unidades"
-    }
-   ]
+   "sin_producto": []
   },
   "batido_platano_avena_cacahuete": {
    "necesidades": {
+    "platano": 2.0,
+    "copos_avena": 40.0,
     "crema_cacahuete": 0.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "2 unidades"
-    },
-    {
-     "item": "Copos de avena",
-     "cantidad": "40 g"
-    }
-   ]
+   "sin_producto": []
   },
   "batido_proteico_platano_avena": {
    "necesidades": {
+    "platano": 1.0,
+    "copos_avena": 30.0,
     "crema_cacahuete": 0.0
    },
-   "sin_producto": [
-    {
-     "item": "Proteína en polvo (la pautada, stock de despensa)",
-     "cantidad": "1 cacito (25 g)"
-    },
-    {
-     "item": "Plátano",
-     "cantidad": "1 unidad"
-    },
-    {
-     "item": "Copos de avena",
-     "cantidad": "30 g"
-    }
-   ]
+   "sin_producto": []
   },
   "tostada_aguacate_huevo": {
    "necesidades": {
@@ -2371,34 +2587,20 @@
   "tostada_crema_cacahuete_platano": {
    "necesidades": {
     "pan": 3.0,
-    "crema_cacahuete": 0.0
+    "crema_cacahuete": 0.0,
+    "platano": 1.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "1 unidad"
-    }
-   ]
+   "sin_producto": []
   },
   "mix_frutos_secos_fruta_deshidratada": {
    "necesidades": {
-    "pinones": 0.0,
-    "almendra": 150.0
+    "nueces": 150.0,
+    "almendra": 150.0,
+    "avellana": 100.0,
+    "orejones": 100.0,
+    "pasas": 80.0
    },
-   "sin_producto": [
-    {
-     "item": "Avellanas o anacardos naturales (sin sal)",
-     "cantidad": "100 g"
-    },
-    {
-     "item": "Orejones de albaricoque",
-     "cantidad": "100 g"
-    },
-    {
-     "item": "Pasas sultanas",
-     "cantidad": "80 g"
-    }
-   ]
+   "sin_producto": []
   },
   "hummus_casero_crudites_pita": {
    "necesidades": {
@@ -2414,14 +2616,10 @@
   "queso_fresco_membrillo_nueces": {
    "necesidades": {
     "queso_fresco": 250.0,
-    "pinones": 0.0
+    "membrillo": 200.0,
+    "nueces": 40.0
    },
-   "sin_producto": [
-    {
-     "item": "Dulce de membrillo",
-     "cantidad": "1 bloque pequeño (200 g)"
-    }
-   ]
+   "sin_producto": []
   },
   "bocadillo_jamon_cocido_queso_tierno_tomate": {
    "necesidades": {
@@ -2434,125 +2632,76 @@
   },
   "tortitas_avena_platano": {
    "necesidades": {
+    "copos_avena": 150.0,
+    "platano": 2.0,
     "huevos": 3.0,
-    "levadura": 0.0,
-    "yogur_griego": 125.0
+    "yogur_griego": 125.0,
+    "fresas": 200.0,
+    "arandano": 0.0
    },
-   "sin_producto": [
-    {
-     "item": "Copos de avena",
-     "cantidad": "150 g"
-    },
-    {
-     "item": "Plátanos maduros",
-     "cantidad": "2 unidades"
-    },
-    {
-     "item": "Fresas, arándanos o plátano para acompañar",
-     "cantidad": "200 g"
-    }
-   ]
+   "sin_producto": []
   },
   "datiles_rellenos_cacahuete_chocolate": {
    "necesidades": {
-    "crema_cacahuete": 0.0
+    "datiles": 200.0,
+    "crema_cacahuete": 0.0,
+    "chocolate_negro": 50.0
    },
-   "sin_producto": [
-    {
-     "item": "Dátiles Medjool (o deglet nour grandes)",
-     "cantidad": "20 unidades"
-    },
-    {
-     "item": "Chocolate negro (70-85 % cacao)",
-     "cantidad": "50 g"
-    }
-   ]
+   "sin_producto": []
   },
   "barritas_avena_platano_frutos_secos": {
    "necesidades": {
-    "pinones": 0.0,
+    "copos_avena": 250.0,
+    "platano": 3.0,
+    "datiles": 120.0,
+    "nueces": 100.0,
     "almendra": 0.0,
+    "semillas_girasol": 40.0,
     "crema_cacahuete": 0.0
    },
-   "sin_producto": [
-    {
-     "item": "Copos de avena",
-     "cantidad": "250 g"
-    },
-    {
-     "item": "Plátanos muy maduros",
-     "cantidad": "3 unidades"
-    },
-    {
-     "item": "Dátiles deshuesados",
-     "cantidad": "120 g"
-    },
-    {
-     "item": "Semillas de girasol o calabaza (sin sal)",
-     "cantidad": "40 g"
-    }
-   ]
+   "sin_producto": []
   },
   "bol_muesli_leche_platano_nueces": {
    "necesidades": {
-    "pinones": 0.0
+    "muesli": 500.0,
+    "platano": 2.0,
+    "nueces": 30.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "2 unidades"
-    }
-   ]
+   "sin_producto": []
   },
   "tortitas_arroz_cacahuete_platano": {
    "necesidades": {
-    "arroz": 0.0,
-    "crema_cacahuete": 0.0
+    "tortitas_arroz": 1.0,
+    "crema_cacahuete": 0.0,
+    "platano": 1.0
    },
-   "sin_producto": [
-    {
-     "item": "Plátano",
-     "cantidad": "1 unidad"
-    }
-   ]
+   "sin_producto": []
   },
   "lasana_canelones_precocinados": {
    "necesidades": {
-    "lasana": 2.0
+    "lasana_refrigerada": 2.0,
+    "ensalada_verde": 0.0
    },
-   "sin_producto": [
-    {
-     "item": "Ensalada verde o verdura cocida de acompañamiento",
-     "cantidad": "al gusto"
-    }
-   ]
+   "sin_producto": []
   },
   "burritos_arroz_chili_carne_picada": {
    "necesidades": {
     "tortillas": 1.0,
+    "chili_lata": 1.0,
     "picada_vacuno": 250.0,
     "arroz": 150.0,
     "limon": 0.1
    },
-   "sin_producto": [
-    {
-     "item": "Chili con carne en lata (versión suave, sin picante)",
-     "cantidad": "1 lata"
-    }
-   ]
+   "sin_producto": []
   },
   "garbanzos_salteados_espinacas_chorizo_huevo": {
    "necesidades": {
     "garbanzo": 400.0,
     "espinaca": 100.0,
+    "chorizo_dulce": 75.0,
     "huevos": 2.0
    },
-   "sin_producto": [
-    {
-     "item": "Taquitos de chorizo dulce (sin picante)",
-     "cantidad": "75g"
-    }
-   ]
+   "sin_producto": []
   },
   "albondigas_caseras_salsa_tomate_patatas": {
    "necesidades": {

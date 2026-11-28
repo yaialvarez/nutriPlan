@@ -23,11 +23,11 @@ const SOLO_SCRIPTS = new Set(['compra_semana.json']);
 const b64 = (bytes) => Buffer.from(bytes).toString('base64');
 const fromB64 = (str) => new Uint8Array(Buffer.from(str, 'base64'));
 
-async function deriveKey(password, salt) {
+async function deriveKey(password, salt, iterations = 100000) {
   const subtle = globalThis.crypto.subtle;
   const baseKey = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
   return subtle.deriveKey(
-    { name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' },
+    { name: 'PBKDF2', salt, iterations, hash: 'SHA-256' },
     baseKey,
     { name: 'AES-GCM', length: 256 },
     false,
@@ -53,7 +53,8 @@ async function main() {
 
   if (password) {
     const salt = fromB64(perfilesEnc.salt);
-    const key = await deriveKey(password, salt);
+    const iterations = perfilesEnc.iterations || 100000;
+    const key = await deriveKey(password, salt, iterations);
     let perfiles;
     try {
       const plain = await globalThis.crypto.subtle.decrypt(
@@ -69,7 +70,7 @@ async function main() {
     const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
     const payload = new TextEncoder().encode(JSON.stringify({ files, perfiles }));
     const ciphertext = await globalThis.crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload);
-    bundle = { version: 2, cifrado: true, salt: perfilesEnc.salt, iv: b64(iv), ciphertext: b64(new Uint8Array(ciphertext)) };
+    bundle = { version: 2, cifrado: true, salt: perfilesEnc.salt, iterations, iv: b64(iv), ciphertext: b64(new Uint8Array(ciphertext)) };
     console.log(`[OK] Paquete cifrado con ${Object.keys(files).length} ficheros de datos.`);
   } else if (process.env.EXIGIR_CIFRADO) {
     // El despliegue nunca publica el menú en claro: falta o está vacío el secreto

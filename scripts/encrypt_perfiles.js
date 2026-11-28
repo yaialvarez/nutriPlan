@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Script de cifrado para perfiles.json.
- * Cifra data/perfiles.json usando PBKDF2 (100.000 iteraciones SHA-256) y AES-GCM (256-bit)
+ * Cifra data/perfiles.json usando PBKDF2 (600.000 iteraciones SHA-256) y AES-GCM (256-bit)
  * La clave se obtiene de la variable APP_PASSWORD, argumento de línea de comandos o .env local.
  * Salida: data/perfiles_encrypted.json (su salt es también el del paquete de datos, así que
  * al volver a cifrar hay que desbloquear de nuevo la app en cada dispositivo).
@@ -16,12 +16,13 @@ const BASE_DIR = path.resolve(__dirname, '..');
 const SOURCE_FILE = path.join(BASE_DIR, 'data', 'perfiles.json');
 // La web lo recibe dentro del paquete que genera build_bundle.js en cada build
 const TARGET_FILES = [path.join(BASE_DIR, 'data', 'perfiles_encrypted.json')];
+const DEFAULT_ITERATIONS = 600000;
 
 function uint8ArrayToBase64(bytes) {
   return Buffer.from(bytes).toString('base64');
 }
 
-async function deriveKey(password, saltUint8) {
+async function deriveKey(password, saltUint8, iterations = DEFAULT_ITERATIONS) {
   const enc = new TextEncoder();
   const subtle = globalThis.crypto.subtle;
   const baseKey = await subtle.importKey(
@@ -35,7 +36,7 @@ async function deriveKey(password, saltUint8) {
     {
       name: 'PBKDF2',
       salt: saltUint8,
-      iterations: 100000,
+      iterations,
       hash: 'SHA-256'
     },
     baseKey,
@@ -45,12 +46,12 @@ async function deriveKey(password, saltUint8) {
   );
 }
 
-async function encryptData(data, password) {
+async function encryptData(data, password, iterations = DEFAULT_ITERATIONS) {
   const enc = new TextEncoder();
   const plaintext = typeof data === 'string' ? data : JSON.stringify(data);
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(12));
-  const key = await deriveKey(password, salt);
+  const key = await deriveKey(password, salt, iterations);
   const ciphertext = await globalThis.crypto.subtle.encrypt(
     { name: 'AES-GCM', iv },
     key,
@@ -60,6 +61,7 @@ async function encryptData(data, password) {
   return {
     salt: uint8ArrayToBase64(salt),
     iv: uint8ArrayToBase64(iv),
+    iterations,
     ciphertext: uint8ArrayToBase64(new Uint8Array(ciphertext))
   };
 }
