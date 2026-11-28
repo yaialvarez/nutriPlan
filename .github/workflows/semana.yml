@@ -8,8 +8,8 @@ name: Menú de la semana
 # Si algo falla no se sube nada, la web sigue con la semana anterior y GitHub avisa por correo.
 on:
   schedule:
-    # 03:00 UTC = 05:00 en verano / 04:00 en invierno en España
-    - cron: '0 3 * * 6'
+    # 00:17 UTC = 02:17 en verano / 01:17 en invierno en España (minuto no redondo para evitar colas de GitHub Actions)
+    - cron: '17 0 * * 6'
   workflow_dispatch:
     inputs:
       fecha:

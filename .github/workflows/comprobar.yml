@@ -45,9 +45,12 @@ jobs:
       - name: Revisar el código de la app
         run: npm run lint --prefix app
 
-      # La app la usa para recalcular la lista al cambiar platos; se regenera por si cambió el recetario o el catálogo
-      - name: Compra por receta (data/compra_recetas.json)
-        run: python scripts/compra_recetas.py
+      # La app la usa para recalcular la lista al cambiar platos; falla si no se regeneró tras tocar recetario o catálogo
+      - name: Comprobar compra por receta (data/compra_recetas.json)
+        run: python scripts/compra_recetas.py --comprobar
+
+      - name: Comprobar paridad entre scripts Python y web JS
+        run: node scripts/test_paridad.mjs
 
       # Sin APP_PASSWORD: comprueba que compila; este build no se publica
       - name: Compilar aplicación

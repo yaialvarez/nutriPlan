@@ -1,4 +1,4 @@
-import { decryptData, encryptWithKey } from './crypto';
+import { decryptData, encryptWithKey } from './crypto.js';
 
 export const BITACORA_KEY = 'menuia_bitacora_entries_secure';
 export const BITACORA_LEGACY_KEY = 'menuia_bitacora_entries';
